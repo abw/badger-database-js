@@ -178,9 +178,9 @@ test( 'prepareColumnsObject() throws error from invalid column type',
     expect(
       () => prepareColumnsObject(
         'artists',
-        // @ts-expect-error: Thanks TS, we're trying to test the runtime validation
         {
           id:    'readonly:type=string',
+          // @ts-expect-error: Thanks TS, we're trying to test the runtime validation
           number: 11,
         }
       )

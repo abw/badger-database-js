@@ -3,7 +3,7 @@ import { singleWord } from './Constants'
 import { fail, isFunction, isString } from '@abw/badger-utils'
 import { expandFragments, missing } from './Utils'
 import {
-  DatabaseInstance, EngineInstance, FetchOptions, NamedQueries, NamedQuery, NamedQueryBuilder, QueryableConfig, QueryableInstance,
+  DatabaseInstance, EngineInstance, FetchOptions, RunOptions, NamedQueries, NamedQuery, NamedQueryBuilder, QueryableConfig, QueryableInstance,
   QueryFragments,
   QueryParams, QueryRow, QuerySource, TransactionInstance
 } from './types'
@@ -87,7 +87,7 @@ export class Queryable {
   async run(
     query: QuerySource,
     params?: QueryParams,
-    options?: FetchOptions
+    options?: RunOptions
   ) {
     this.debugData("run()", { query, params, options });
     return this.buildQuery(query).run(params, options)

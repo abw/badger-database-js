@@ -359,6 +359,13 @@ export type SanitizeResultOptions = {
   keys?: string[]
 }
 
+/**
+ * Options for the `run()` method, which are passed down to the engine.
+ */
+export type RunOptions = FetchOptions & SanitizeResultOptions & {
+  sanitizeResult?: boolean
+}
+
 export type ExecuteOptions = SanitizeResultOptions & {
   transact?: { connection: any },
   sanitizeResult?: boolean
@@ -373,4 +380,24 @@ export type TablesInstance<D extends AnyDatabase = AnyDatabase> = InstanceType<t
 export type TableInstance<T extends AnyTable = AnyTable> = Table<T>
 export type RecordInstance<T extends AnyTable = AnyTable> = RecordClass<T>
 export type TransactionInstance = InstanceType<typeof Transaction>
+
+/**
+ * The database object passed to the code run in a transaction.  It's a
+ * proxy for the database which runs all queries in the transaction.
+ */
+export type TransactionDatabase<D extends AnyDatabase = AnyDatabase> = DatabaseInstance<D> & {
+  transact: TransactionInstance
+  commit:   () => Promise<void>
+  rollback: () => Promise<void>
+}
+
+/**
+ * The function passed to `transaction()`, which is called with the
+ * transaction database and the `commit()` and `rollback()` functions.
+ */
+export type TransactionCode<D extends AnyDatabase = AnyDatabase> = (
+  db: TransactionDatabase<D>,
+  commit: () => Promise<void>,
+  rollback: () => Promise<void>
+) => unknown
 export type Stringable = string | number | boolean

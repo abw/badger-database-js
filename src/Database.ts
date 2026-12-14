@@ -1,7 +1,7 @@
 import Queryable from './Queryable'
 import Table from './Table/index.js'
 import Tables from './Tables.js'
-import Transaction from './Transaction'
+import Transaction, { TransactionConfig } from './Transaction'
 import proxymise from 'proxymise';
 import modelProxy from './Proxy/Model';
 import { engine } from './Engines'
@@ -10,6 +10,7 @@ import { databaseBuilder } from './Builders'
 import { fail } from '@abw/badger-utils'
 import {
   AnyDatabase, BuilderInstance, ConnectConfig, DatabaseModel, EngineInstance, TableFromDatabase,
+  TransactionCode, TransactionDatabase,
   TableInstance, TableName, TablesInstance
 } from './types'
 import { AnyClient } from './Engine'
@@ -43,7 +44,7 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
     this.initDatabase(config)
     addDebugMethod(this, 'database', config);
   }
-  initDatabase(_config: ConnectConfig) {
+  initDatabase(_config?: ConnectConfig) {
     // We do this part separately so that we can call this method when
     // we create a transaction, allowing it to create wrappers around
     // the new "this" that has the transaction stored in it
@@ -104,27 +105,34 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   select(column: SelectColumn, ...moreColumns: SelectColumn[]) {
     return this.build.select(column, ...moreColumns)
   }
-  insert(...args) {
+  insert(...args: Parameters<BuilderProxy['insert']>) {
     return this.build.insert(...args);
   }
-  update(...args) {
+  update(...args: Parameters<BuilderProxy['update']>) {
     return this.build.update(...args);
   }
-  delete(...args) {
+  delete(...args: Parameters<BuilderProxy['delete']>) {
     return this.build.delete(...args);
   }
 
   //-----------------------------------------------------------------------------
   // Transactions
   //-----------------------------------------------------------------------------
-  async transaction(code, config) {
+  async transaction(
+    code: TransactionCode<D>,
+    config: TransactionConfig = { }
+  ) {
     const transact = new Transaction(this.engine, config);
-    const proxy = {
-      transact,
-      commit:   () => transact.commit(),
-      rollback: () => transact.rollback(),
-    };
-    Object.setPrototypeOf(proxy, this);
+    // The proxy uses this database as its prototype so it inherits all the
+    // database methods, with the transaction stored in it.
+    const proxy = Object.setPrototypeOf(
+      {
+        transact,
+        commit:   () => transact.commit(),
+        rollback: () => transact.rollback(),
+      },
+      this
+    ) as TransactionDatabase<D>;
     proxy.initDatabase()
     await transact.run(proxy, code);
   }

@@ -1,7 +1,7 @@
 import { isArray, isObject, isString, joinList, joinListAnd, noValue, objMap, splitList } from '@abw/badger-utils'
 import { bitSplitter, defaultIdColumn } from '../Constants'
 import { throwColumnValidationError } from './Error'
-import { TableColumn, TableColumnFragments, TableColumns, TableColumnSpec, TableColumnsSpec, TableSpec } from '../types'
+import { TableColumn, TableColumnConfig, TableColumnFragments, TableColumns, TableColumnsConfig, TableSpec } from '../types'
 import { areValidColumnFragments, invalidColumnFragments, invalidTableColumnObjectKeys, isValidTableColumnObject } from './Types'
 
 /**
@@ -134,7 +134,7 @@ export const throwInvalidColumnFragments = (
 export const prepareColumn = (
   table: string,
   column: string,
-  spec: TableColumnSpec
+  spec: TableColumnConfig
 ): TableColumn => {
   if (isString(spec)) {
     return prepareColumnFragments(
@@ -146,7 +146,7 @@ export const prepareColumn = (
   else if (isValidTableColumnObject(spec)) {
     // column name can be defined in column spec as 'column' in case
     // the database column name doesn't match the name you want to use
-    // const o = value as TableColumnSpec
+    // const o = value as TableColumnConfig
     column = (spec.column ||= column)
     // tableColumn is the full "table.column"
     spec.tableColumn = `${table}.${column}`
@@ -235,7 +235,7 @@ export const prepareColumn = (
  */
 export const prepareColumns = (
   table: string,
-  columns: TableColumnsSpec
+  columns: TableColumnsConfig
 ) => {
   if (noValue(columns)) {
     throwColumnValidationError('noColumns', { table })
@@ -336,7 +336,7 @@ export const prepareColumnsArray = (
 
 export const prepareColumnsObject = (
   table: string,
-  columns: TableColumnsSpec
+  columns: Record<string, TableColumnConfig>
 ) => {
   return Object.entries(columns).reduce(
     (columns, [column, spec]) => ({

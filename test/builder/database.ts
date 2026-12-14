@@ -51,7 +51,7 @@ test( 'insert',
 
 test( 'update',
   () => expect(
-    db.update()
+    db.update('users')
   ).toBeInstanceOf(
     Update
   )

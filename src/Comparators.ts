@@ -1,6 +1,6 @@
 import { isArray, isUndefined } from '@abw/badger-utils'
 
-export const comparatorFactory = (operator: string) => (arg: any) =>
+export const comparatorFactory = (operator: string) => (arg?: any) =>
   isUndefined(arg)
     ? [operator]
     : [operator, arg]
