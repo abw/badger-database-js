@@ -189,6 +189,24 @@ test( 'update return type depends on options',
   }
 )
 
+test( 'records have typed rows and update()',
+  async () => {
+    const artists = await db.table('artists')
+    const record = await artists.oneRecord({ id: 1 })
+    expectTypeOf(record.row).toEqualTypeOf<ArtistsTableRowColumns>()
+    expectTypeOf(record.table.table).toEqualTypeOf<string>()
+
+    const updated = await record.update({ volume: 11 })
+    expectTypeOf(updated).toEqualTypeOf<typeof record>()
+    expect(updated.volume).toBe(11)
+    expect(record.row.volume).toBe(11)
+
+    // @ts-expect-error: 'id' is fixed so can't be updated
+    const bad = () => record.update({ id: 99 })
+    expect(bad).toBeTypeOf('function')
+  }
+)
+
 test( 'untyped database accepts any table name',
   async () => {
     const untyped = connect({ database: 'sqlite:memory', tables: { } })

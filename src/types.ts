@@ -225,7 +225,7 @@ export type TableRow<T extends AnyTable = AnyTable> = ColumnsForMethod<T, RowMet
  * The type of a record returned from a table, e.g. by `fetchOneRecord()`.
  * The record proxy allows row columns to be accessed directly on the record.
  */
-export type TableRecord<T extends AnyTable = AnyTable> = RecordInstance & TableRow<T>
+export type TableRecord<T extends AnyTable = AnyTable> = RecordInstance<T> & TableRow<T>
 
 /**
  * A row, or a record if the options include `record: true`.  Note that the
@@ -343,6 +343,6 @@ export type BuilderInstance = InstanceType<typeof Builder>
 export type QueryInstance = InstanceType<typeof Query>
 export type TablesInstance<D extends AnyDatabase = AnyDatabase> = InstanceType<typeof Tables<D>>
 export type TableInstance<T extends AnyTable = AnyTable> = Table<T>
-export type RecordInstance = InstanceType<typeof RecordClass>
+export type RecordInstance<T extends AnyTable = AnyTable> = RecordClass<T>
 export type TransactionInstance = InstanceType<typeof Transaction>
 export type Stringable = string | number | boolean
