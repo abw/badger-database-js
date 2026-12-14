@@ -60,6 +60,9 @@ create them).  Sqlite runs in memory.
   `pnpm vitest run --reporter=default [path]`.  `vite.config.js` sets
   the reporter to `html` (written to `tmp/test/`), so without
   `--reporter=default` you won't see any results in the terminal.
+- `pnpm test:consumer`: builds the library and type checks
+  `test/consumer/` against it with `strict` enabled (the library itself is
+  compiled with `strict: false`).  Run it after changing types.
 - `pnpm docs:dev` / `pnpm docs:build`: VitePress dev server / build into `docs/`
 
 ## Branches and the TypeScript conversion

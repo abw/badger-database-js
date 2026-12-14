@@ -49,3 +49,11 @@ You should then be able to run the test suite.
 ```bash
 $ npm test
 ```
+
+There's also a type check of the published type declarations, compiled the
+way a user with `strict` enabled would see them.  It builds the library
+first.  See `test/consumer/README.md` for details.
+
+```bash
+$ npm run test:consumer
+```
