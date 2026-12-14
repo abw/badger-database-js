@@ -53,7 +53,9 @@ test suite needs MySQL and Postgres running with a `test` database and a
 `test`/`test` user (`bin/create_mysql_test` and `bin/create_postgres_test`
 create them).  Sqlite runs in memory.
 
-- `pnpm lib`: type check and build the library into `dist/`
+- `pnpm lib`: type check and build the library into `dist/`.  The library
+  (`tsconfig.json`) is compiled with `strict`.  The tests have their own
+  `test/tsconfig.json` which extends it but allows implicit `any`.
 - `pnpm build`: `pnpm lib` plus `pnpm docs:build`
 - `pnpm test`: runs vitest with `--ui` and coverage, so it's interactive.
   For a one-off run in the terminal use
@@ -61,8 +63,8 @@ create them).  Sqlite runs in memory.
   the reporter to `html` (written to `tmp/test/`), so without
   `--reporter=default` you won't see any results in the terminal.
 - `pnpm test:consumer`: builds the library and type checks
-  `test/consumer/` against it with `strict` enabled (the library itself is
-  compiled with `strict: false`).  Run it after changing types.
+  `test/consumer/` against the published declarations the way a user's
+  project would.  Run it after changing types.
 - `pnpm docs:dev` / `pnpm docs:build`: VitePress dev server / build into `docs/`
 
 ## Branches and the TypeScript conversion

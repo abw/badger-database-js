@@ -62,7 +62,7 @@ export const registerBuilder = (module: typeof Builder) => {
   }
 }
 
-export const registerBuilders = (...builders) =>
+export const registerBuilders = (...builders: (typeof Builder)[]) =>
   builders.forEach(registerBuilder)
 
 registerBuilders(

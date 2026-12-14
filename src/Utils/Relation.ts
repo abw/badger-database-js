@@ -1,5 +1,5 @@
 import { fail, hasValue, isString, noValue, remove } from "@abw/badger-utils";
-import { RelationAliases, RelationArrowMap, RelationConfig, RelationRecord, RelationSpec } from '../types'
+import { AnyData, RelationArrow, RelationAliases, RelationArrowMap, RelationConfig, RelationRecord, RelationSpec } from '../types'
 
 const relationStringRegex = /^(\w+)\s*([-~=#]>)\s*(\w+)\.(\w+)$/;
 
@@ -52,11 +52,11 @@ export const relationConfig = (
   }
 
   // fix up any aliases
+  const spec = config as AnyData
   Object.entries(relationAliases).map(
     ([key, value]) => {
-      if (hasValue(config[key])) {
-        // @ts-expect-error: Type 'unknown' is not assignable to type '"any" | "one" | "many" | "map"'.ts(2322)
-        config[value] ||= remove(config, key);
+      if (hasValue(spec[key])) {
+        spec[value] ||= remove(spec, key);
       }
     }
   );
@@ -66,7 +66,7 @@ export const relationConfig = (
   if (! config.load) {
     ['type', 'table', 'to', 'from'].forEach(
       key => {
-        if (noValue(config[key])) {
+        if (noValue(spec[key])) {
           fail(`Missing "${key}" in ${name} relation for ${table} table`);
         }
       }
@@ -92,7 +92,7 @@ export const parseRelationString = (string: string) => {
   return match
     ? {
       from:  match[1],
-      type:  relationType[match[2]] || fail('Invalid type "', match[2], '" specified in relation: ', string),
+      type:  relationType[match[2] as RelationArrow] || fail('Invalid type "', match[2], '" specified in relation: ', string),
       table: match[3],
       to:    match[4],
     } as RelationSpec

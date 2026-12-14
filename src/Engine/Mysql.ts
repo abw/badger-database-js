@@ -1,7 +1,7 @@
 import Engine from '../Engine'
 import { backtick, defaultIdColumn, COMMIT, ROLLBACK, BEGIN } from '../Constants'
 import { missing, throwEngineDriver } from '../Utils/Error'
-import { QueryArgs, SanitizeResultOptions } from '../types'
+import { EngineConfig, QueryArgs, QueryRow, SanitizeResultOptions } from '../types'
 import Transaction from '../Transaction'
 
 // Dummy types for MysqlClient and its connection property
@@ -23,7 +23,7 @@ export class MysqlEngine extends Engine<MysqlClient> {
   static quoteChar  = backtick
   static beginTrans = 'START TRANSACTION'
 
-  configure(config) {
+  configure(config: EngineConfig) {
     if (! config.database) {
       missing('database')
     }
@@ -83,7 +83,7 @@ export class MysqlEngine extends Engine<MysqlClient> {
     return this
       .execute(
         sql,
-        query => query.execute(params).then(([result]) => result),
+        query => query.execute(params).then(([result]: [QueryRow]) => result),
         options
       )
   }
@@ -97,7 +97,7 @@ export class MysqlEngine extends Engine<MysqlClient> {
     return this
       .execute(
         sql,
-        query => query.execute(params).then(([rows]) => rows[0]),
+        query => query.execute(params).then(([rows]: [QueryRow[]]) => rows[0]),
         options
       )
   }
@@ -111,7 +111,7 @@ export class MysqlEngine extends Engine<MysqlClient> {
     return this
       .execute(
         sql,
-        query => query.execute(params).then(([rows]) => rows),
+        query => query.execute(params).then(([rows]: [QueryRow[]]) => rows),
         options
       )
   }

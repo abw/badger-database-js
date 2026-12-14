@@ -1,7 +1,7 @@
 import { isArray, isObject, isString, joinListAnd, noValue, splitList } from '@abw/badger-utils'
 import { bitSplitter, defaultIdColumn } from '../Constants'
 import { throwColumnValidationError } from './Error'
-import { TableColumn, TableColumnConfig, TableColumnFragments, TableColumns, TableColumnsConfig, TableSpec } from '../types'
+import { AnyData, TableColumn, TableColumnConfig, TableColumnFragments, TableColumns, TableColumnsConfig, TableSpec } from '../types'
 import { areValidColumnFragments, invalidColumnFragments, invalidTableColumnObjectKeys, isValidTableColumnObject } from './Types'
 
 /**
@@ -37,8 +37,8 @@ export const prepareColumnFragments = (
       result[key] = kv.length ? kv[0] : true;
       return result
     },
-    { column, tableColumn: `${table}.${column}` }
-  )
+    { column, tableColumn: `${table}.${column}` } as AnyData
+  ) as TableColumn
 }
 
 /**

@@ -140,7 +140,7 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   //-----------------------------------------------------------------------------
   // Delegates to engine methods
   //-----------------------------------------------------------------------------
-  quote(name) {
+  quote(name: string) {
     return this.engine.quote(name);
   }
   disconnect() {

@@ -5,9 +5,10 @@ would: imported by package name (resolved through the `exports` in
 `package.json` to the built `dist/` directory) and compiled with `strict`
 enabled and `NodeNext` module resolution.
 
-The library itself is compiled with `strict: false`, so this catches
-problems in the published type declarations that would only show up for
-users with stricter settings.
+The library is compiled with `strict` too, but this checks the published
+type declarations as users see them: the bundled `index.d.ts`, resolved
+through the package `exports`, with `skipLibCheck` disabled.  It also
+checks that the generated types work with custom table and record classes.
 
 Run it with `pnpm test:consumer`.  That builds the library, regenerates
 `types.ts` from `schema.ts` and type checks everything in this directory.

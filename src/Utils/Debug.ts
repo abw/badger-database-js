@@ -132,7 +132,7 @@ export const setDebug = (
 ) => {
   Object.entries(options).map(
     ([key, value]) => {
-      const set = debug[key] || invalidDebugItem(key)
+      const set = debug[key as DebugComponent] || invalidDebugItem(key)
       if (isBoolean(value)) {
         set.debug = value
       }

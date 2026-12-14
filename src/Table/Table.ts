@@ -239,7 +239,7 @@ export class Table<
     // and the output data is returned from the query. We should have
     // values for each of this.keys because they should always be
     // either specified in the input data, or returned by the database
-    const fetch = { };
+    const fetch: AnyData = { };
     this.keys.map(
       key => fetch[key] = firstValue(output[key], input[key])
     );
@@ -761,7 +761,7 @@ export class Table<
         result[key] = data[key]
         return result
       },
-      {}
+      {} as AnyData
     );
   }
 

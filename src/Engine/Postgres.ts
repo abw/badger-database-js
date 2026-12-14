@@ -1,7 +1,7 @@
 import Engine from '../Engine'
 import { defaultIdColumn } from '../Constants'
 import { throwEngineDriver } from '../Utils/Error'
-import { QueryArgs, SanitizeResultOptions } from '../types'
+import { QueryArgs, QueryRow, SanitizeResultOptions } from '../types'
 
 // Dummy type for the postgres client
 type PostgresClient = {
@@ -66,7 +66,7 @@ export class PostgresEngine extends Engine<PostgresClient> {
     this.debugData("any()", { sql, params, options });
     return this.execute(
       sql,
-      client => client.query(sql, params).then(({rows}) => rows[0]),
+      client => client.query(sql, params).then(({rows}: { rows: QueryRow[] }) => rows[0]),
       options
     )
   }
@@ -79,12 +79,13 @@ export class PostgresEngine extends Engine<PostgresClient> {
     this.debugData("all()", { sql, params, options });
     return this.execute(
       sql,
-      client => client.query(sql, params).then(({rows}) => rows),
+      client => client.query(sql, params).then(({rows}: { rows: QueryRow[] }) => rows),
       options
     )
   }
 
-  parseErrorArgs(e) {
+  // the error is from the database driver
+  parseErrorArgs(e: any) {
     return {
       message:  e.message,
       type:     e.severity,

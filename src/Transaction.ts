@@ -1,5 +1,5 @@
 import { AnyClient } from './Engine'
-import { EngineInstance, Stringable } from './types'
+import { AnyDatabase, EngineInstance, Stringable, TransactionCode, TransactionDatabase } from './types'
 import {
   addDebugMethod, DebugConfig, missing, TransactionError
 } from './Utils'
@@ -11,7 +11,8 @@ export type TransactionConfig = DebugConfig & {
 
 export class Transaction {
   engine: EngineInstance
-  completed: boolean
+  // false, or the name of the completing action: commit or rollback
+  completed: false | string
   autoCommit?: boolean
   autoRollback?: boolean
   connection: AnyClient
@@ -29,7 +30,7 @@ export class Transaction {
     addDebugMethod(this, 'transaction', config)
   }
 
-  async run(proxy, code) {
+  async run<D extends AnyDatabase>(proxy: TransactionDatabase<D>, code: TransactionCode<D>) {
     this.debug("run()");
     const commit   = this.commit.bind(this);
     const rollback = this.rollback.bind(this);
@@ -108,7 +109,7 @@ export class Transaction {
     await this.engine.rollback(this)
   }
 
-  complete(action) {
+  complete(action: string) {
     if (this.completed) {
       throw new TransactionError(`Cannot ${action} transaction - ${this.completed}() has already been called`)
     }

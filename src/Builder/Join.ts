@@ -52,13 +52,13 @@ export class Join extends Builder {
     // join('a=b.c')
     // join('a.b=c.d')
     const match = join.match(joinRegex);
-    const config = { };
+    const config: Record<string, string> = { };
     if (match) {
       Object.entries(joinElements).map(
         ([key, index]) => config[key] = match[index]
       );
       // console.log('parsed join string [%s]:', config);
-      return this.resolveLinkObject(config);
+      return this.resolveLinkObject(config as JoinTableObject);
     }
     this.errorMsg('string', { join });
     // return this.resolveLinkArray(splitList(columns), context);

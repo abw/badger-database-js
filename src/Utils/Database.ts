@@ -1,6 +1,6 @@
 import { extract, hasValue, isString } from '@abw/badger-utils'
 import { invalid, missing } from './Error'
-import { ConnectConfig, DatabaseConnection, DatabaseConnectionConfig } from '../types'
+import { AnyData, ConnectConfig, DatabaseConnection, DatabaseConnectionConfig } from '../types'
 import {
   DATABASE_CONNECTION_ALIASES, MATCH_DATABASE_ELEMENTS, MATCH_DATABASE_URL,
   VALID_CONNECTION_KEYS
@@ -85,28 +85,30 @@ export const extractDatabaseConfig = (
   config: DatabaseConnectionConfig
 ): DatabaseConnection => {
   // first look for any valid connection options
+  // the connection options are indexed by name below
+  const source = config as AnyData
   const connection = Object.keys(VALID_CONNECTION_KEYS).reduce(
     (connection, key) => {
-      if (hasValue(config[key])) {
-        connection[key] = config[key]
+      if (hasValue(source[key])) {
+        connection[key] = source[key]
       }
       return connection
     },
-    { } as DatabaseConnection
+    { } as AnyData
   )
 
   // then any valid aliases
   Object.entries(DATABASE_CONNECTION_ALIASES).reduce(
     (connection, [alias, key]) => {
-      if (hasValue(config[alias])) {
-        connection[key] = config[alias]
+      if (hasValue(source[alias])) {
+        connection[key] = source[alias]
       }
       return connection
     },
     connection
   )
 
-  return connection
+  return connection as DatabaseConnection
 }
 
 /**
@@ -176,7 +178,7 @@ export const parseDatabaseString = (string: string) => {
       ([key, index]) => {
         const value = parts[index];
         if (hasValue(value)) {
-          config[key] = value;
+          (config as AnyData)[key] = value;
         }
       }
     )

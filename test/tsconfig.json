@@ -1,0 +1,14 @@
+{
+  // The tests are type checked with the same settings as the library, except
+  // that implicit any types are allowed.  test/consumer has its own tsconfig.
+  "extends": "../tsconfig.json",
+  "include": ["../src/**/*", "./**/*"],
+  "exclude": ["./consumer"],
+  "compilerOptions": {
+    "noImplicitAny": false,
+    "noEmit": true,
+    "emitDeclarationOnly": false,
+    "declaration": false,
+    "declarationMap": false
+  }
+}

@@ -14,6 +14,14 @@ export type WhereColumnComparison =
 export type WhereColumnValue = WhereColumnName | WhereColumnComparison
 export type WhereColumnObject = Record<string, WhereColumnValue>
 
+// comparator objects, e.g. { isNull: true } or { isIn: [1, 2, 3] }
+export type WhereComparatorObject = {
+  isNull?: boolean
+  notNull?: boolean
+  isIn?: any[]
+  notIn?: any[]
+}
+
 export class Where extends Builder {
   static buildMethod = 'where'
   static buildOrder  = 50
@@ -146,7 +154,7 @@ export class Where extends Builder {
     return result;
   }
 
-  resolveLinkObjectValue(column, object) {
+  resolveLinkObjectValue(column: string, object: WhereComparatorObject) {
     // special case for comparators like { isNull: true }, { isNotNull: true },
     // { isIn: [...] }, { notIn: [...] } and perhaps others one day...
     const database = this.lookupDatabase();

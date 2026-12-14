@@ -50,9 +50,9 @@ export class Query {
       // combine with any provided in the config
       this.query = query.sql();
       const values = query.contextValues();
-      Object.keys(values).forEach(
-        key => this[key] = [ ...values[key], ...this[key] ]
-      )
+      this.setValues    = [ ...values.setValues,    ...this.setValues    ]
+      this.whereValues  = [ ...values.whereValues,  ...this.whereValues  ]
+      this.havingValues = [ ...values.havingValues, ...this.havingValues ]
     }
     else {
       fail(`Invalid query type: `, query);

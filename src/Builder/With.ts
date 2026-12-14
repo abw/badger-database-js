@@ -19,7 +19,7 @@ export class With extends Builder {
     this.errorMsg('todo');
   }
 
-  resolveLinkArray(arg) {
+  resolveLinkArray(arg: string[]) {
     if (arg.length === 2) {
       return this.resolveLinkObject({
         with: arg[0],
@@ -35,7 +35,7 @@ export class With extends Builder {
     this.errorMsg('array', { n: arg.length });
   }
 
-  resolveLinkObject(arg) {
+  resolveLinkObject(arg: Record<string, unknown>) {
     // const keys = Object.keys(arg).sort().join(', ');
     // const name = arg.with || this.errorMsg('missing', { key: 'with', keys })
     // const as   = arg.as   || this.errorMsg('missing', { key: 'with', keys })

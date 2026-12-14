@@ -340,7 +340,7 @@ export const builderProxy = (
 
         // console.log('builderProxy builder: %s =>', prop, bclass);
         return (
-          (...args) => {
+          (...args: unknown[]) => {
             const builder   = new bclass(parent, ...args);
             const methods   = bclass.subMethods;
             if (methods) {

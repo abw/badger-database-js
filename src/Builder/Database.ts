@@ -1,4 +1,4 @@
-import Builder from '../Builder.js';
+import Builder, { BuilderContext } from '../Builder.js';
 import { DatabaseInstance } from '../types'
 
 export class Database extends Builder {
@@ -7,7 +7,7 @@ export class Database extends Builder {
   initBuilder(database: DatabaseInstance) {
     this.database = database;
   }
-  resolve(context) {
+  resolve(context: BuilderContext) {
     return {
       database: this.database,
       ...context,

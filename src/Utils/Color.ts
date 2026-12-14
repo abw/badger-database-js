@@ -2,7 +2,7 @@ import { isObject, splitList } from '@abw/badger-utils'
 
 const ANSIStart  = '\u001B['
 const ANSIEnd    = 'm'
-const ANSIColors = {
+const ANSIColors: Record<string, number> = {
   reset:    0,
   bold:     1,
   bright:   1,
@@ -104,7 +104,7 @@ export const palette = (
       palette[key] = color(value)
       return palette
     },
-    { }
+    { } as Record<string, ReturnType<typeof color>>
   )
 
 export const black         = color('black')

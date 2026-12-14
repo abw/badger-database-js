@@ -1,4 +1,4 @@
-import Builder, { BuilderContext } from '../Builder'
+import Builder, { BuilderContext, Stringable } from '../Builder'
 import { isArray } from '@abw/badger-utils'
 import { spaceAfter } from '../Utils/Space'
 
@@ -8,7 +8,7 @@ import { spaceAfter } from '../Utils/Space'
 export class Simple<T=any> extends Builder {
   static buildMethod = 'simple'
 
-  static generateSQL(values) {
+  static generateSQL(values: Stringable | Stringable[]) {
     const keyword = this.keyword;
     return spaceAfter(keyword)
       + (isArray(values) ? values.at(-1) : values);

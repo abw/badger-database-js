@@ -1,7 +1,7 @@
 import Engine from '../Engine'
 import { defaultIdColumn } from '../Constants'
 import { missing, throwEngineDriver } from '../Utils/Error'
-import { QueryArgs, SanitizeResultOptions } from '../types'
+import { EngineConfig, QueryArgs, SanitizeResultOptions } from '../types'
 
 export type SqliteClient = {
   open: boolean
@@ -14,7 +14,7 @@ export class SqliteEngine extends Engine<SqliteClient> {
 
   filename!: string
 
-  configure(config) {
+  configure(config: EngineConfig) {
     // sqlite expects the filename first and then any options, so we copy
     // the database configuration into the options and then extract filename
     // console.log(`sqlite config: `, config)

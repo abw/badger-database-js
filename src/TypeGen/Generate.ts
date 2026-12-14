@@ -1,6 +1,6 @@
 import { snakeToStudlyPreserveCase } from '@/Utils/Case'
 import { fail, isFunction, isString } from '@abw/badger-utils'
-import { RelationConfig, TableSpec, TablesConfig } from '../types'
+import { RelationConfig, TableActions, TableSpec, TablesConfig } from '../types'
 import { relationConfig } from '../Utils/Relation'
 import { prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from './Prepare'
 import {
@@ -201,7 +201,8 @@ export const generateTableActionsTypes = (
   const actionNames = typeNames.actions
   return Object.entries(actions).reduce(
     (types, [action, spec]) => {
-      types[action] = generateTableActionType(actionNames[action], spec)
+      const name = action as TableActions
+      types[name] = generateTableActionType(actionNames[name], spec)
       return types
     },
     { } as TableActionTypes

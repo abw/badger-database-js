@@ -154,7 +154,7 @@ export class Builder {
     return [...setValues, ...whereValues, ...havingValues, ...where]
   }
 
-  setValues(...values) {
+  setValues(...values: BuilderValues) {
     if (values.length) {
       this.context.setValues = [
         ...this.context.setValues, ...values
@@ -163,7 +163,7 @@ export class Builder {
     return this.context.setValues;
   }
 
-  whereValues(...values) {
+  whereValues(...values: BuilderValues) {
     if (values.length) {
       this.context.whereValues = [
         ...this.context.whereValues, ...values
@@ -172,7 +172,7 @@ export class Builder {
     return this.context.whereValues;
   }
 
-  havingValues(...values) {
+  havingValues(...values: BuilderValues) {
     if (values.length) {
       this.context.havingValues = [
         ...this.context.havingValues, ...values
@@ -271,8 +271,8 @@ export class Builder {
   }
 
   // utility methods
-  lookup(key: string, error?: string) {
-    return this[key] ||
+  lookup(key: string, error?: string): any {
+    return (this as Record<string, any>)[key] ||
       (this.parent
         ? this.parent.lookup(key)
         : fail(error || `Missing item in query chain: ${key}`))

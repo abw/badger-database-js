@@ -219,7 +219,8 @@ export abstract class Engine<Client=AnyClient> {
     throw new SQLParseError(sql, this.parseErrorArgs(e));
   }
 
-  parseErrorArgs(e) {
+  // the error is from the database driver
+  parseErrorArgs(e: any) {
     return {
       message:  e.message,
       type:     e.code,
