@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [
     tsconfigPaths(),
     dts({
+      // bundle the declarations into one index.d.ts: the source uses
+      // extensionless imports which NodeNext consumers can't resolve
+      rollupTypes: true,
       exclude: [
         'test',
         'website'
@@ -22,6 +25,10 @@ export default defineConfig({
       fileName: 'badger-database'
     },
     rollupOptions: {
+      output: {
+        // ssr: true ignores lib.fileName, so set the entry file name here
+        entryFileNames: 'badger-database.js',
+      },
       external: [
         "node:buffer",
         "node:fs",
