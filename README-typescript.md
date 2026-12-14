@@ -280,10 +280,11 @@ Relations aren't typed yet, so accessing a relation on a record (e.g.
 `album.tracks`) is a type error for a typed table.  The type generator will
 need to generate types for relations too.
 
-We also need to be able to specify TS types along with table column definitions.
-String and numbers are generally easy.
-Things like Enums should be expandable to aggregate types, e.g. a `status`
-column could have a type defined as `'pending' | 'active' | 'expired'`.
+Column types are specified with `type`, e.g. `volume:type=number`.  For
+enum-like columns, `values` generates a union type, e.g.
+`status:values=pending|active|expired` generates
+`'pending' | 'active' | 'expired'`.  See the "Column Types" section in
+`website/table-columns.md`.
 I haven't given any though to what we do with date and timestamps.  Probably
 nothing as they're still output as strings.  JSON columns could be fun.
 

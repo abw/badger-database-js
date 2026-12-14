@@ -179,6 +179,50 @@ const db = connect({
 });
 ```
 
+## Column Types
+
+Columns can also have a `type` and a list of allowed `values`.  These are
+used by the type generator to generate Typescript types for the tables
+(see `README-typescript.md`).  They aren't checked at runtime.
+
+The `type` is a Typescript type, e.g. `number`.  If you don't specify a type
+then it defaults to `string`.
+
+```js
+columns: 'id:type=number name:required'
+```
+
+Use `values` to list the allowed values for a column.  The type generator
+turns them into a union type, e.g. `'pending' | 'active' | 'expired'`.  In
+the short form the values must be separated by `|` (because commas and
+whitespace separate the columns).
+
+```js
+columns: 'id:type=number status:values=pending|active|expired'
+```
+
+In the expanded form, the values can be a string of values separated by `|`,
+commas or whitespace, or an array.
+
+```js
+columns: {
+  id: {
+    type: 'number'
+  },
+  status: {
+    values: ['pending', 'active', 'expired']
+  }
+}
+```
+
+The values are strings unless the column has `type=number`, in which case
+they must be numbers, e.g. `rating:type=number:values=1|2|3|4|5`, which
+generates `1 | 2 | 3 | 4 | 5`.
+
+Any other Typescript type can be specified as the `type`, e.g. `Date` or
+`string[]`.  Types containing whitespace or colons (e.g. `{ a: number }`)
+must be specified in the expanded form.
+
 ## Where Next?
 
 In the section we'll look at the [table methods](table-methods.html)

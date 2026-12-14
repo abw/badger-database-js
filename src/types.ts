@@ -152,13 +152,21 @@ export type TableColumn = {
   fixed?:      boolean
   required?:   boolean
   type?:       string
+  /**
+   * The allowed values for a column, as an array or a string of values
+   * separated by `|`, commas or whitespace, e.g. `pending|active|expired`.
+   * Use `|` in the short form for table columns, e.g.
+   * `status:values=pending|active|expired`.  Used by the type generator to
+   * generate a union type, e.g. `'pending' | 'active' | 'expired'`.
+   */
+  values?:     string | string[]
   column:      string
   tableColumn: string
 }
 
 
 export type TableColumnFragmentKey = 'id' | 'readonly' | 'required' | 'fixed' | 'key'
-export type TableColumnFragmentValuableKey = 'type' | 'column'
+export type TableColumnFragmentValuableKey = 'type' | 'values' | 'column'
 export type TableColumnFragmentKeyValue = `${TableColumnFragmentValuableKey}=${string}`
 export type TableColumnFragment = TableColumnFragmentKey | TableColumnFragmentKeyValue
 export type TableColumnFragments = TableColumnFragment[]

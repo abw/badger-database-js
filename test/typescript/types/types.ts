@@ -43,15 +43,18 @@ export type ArtistsTableInsertColumns = {
   id?: number
   name: string
   volume?: number
+  genre?: 'rock' | 'metal' | 'folk'
 }
 export type ArtistsTableUpdateColumns = {
   name?: string
   volume?: number
+  genre?: 'rock' | 'metal' | 'folk'
 }
 export type ArtistsTableSelectColumns = {
   id?: number
   name?: string
   volume?: number
+  genre?: 'rock' | 'metal' | 'folk'
 }
 export type ArtistsTableDeleteColumns = {
   id: number
@@ -60,6 +63,7 @@ export type ArtistsTableRow = {
   id: number
   name: string
   volume?: number
+  genre?: 'rock' | 'metal' | 'folk'
 }
 export type ArtistsTable = {
   insert: ArtistsTableInsertColumns

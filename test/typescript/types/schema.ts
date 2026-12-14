@@ -7,7 +7,7 @@ export const schema = {
       columns: 'id:readonly name:required email:required'
     },
     artists: {
-      columns: 'id:fixed:type=number name:required:type=string volume:type=number'
+      columns: 'id:fixed:type=number name:required:type=string volume:type=number genre:values=rock|metal|folk'
     },
   }
 }

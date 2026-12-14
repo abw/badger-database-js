@@ -21,7 +21,8 @@ const db = connect<DemoDatabase>({
           CREATE TABLE artists (
             id      INTEGER PRIMARY KEY ASC,
             name    TEXT,
-            volume  INTEGER
+            volume  INTEGER,
+            genre   TEXT
           )`
       }
     }
@@ -39,21 +40,26 @@ test( 'create and insert with typed columns',
   async () => {
     const artists = await db.table('artists')
     await artists.run('create')
-    const insert = await artists.insert({ name: 'Spinal Tap', volume: 11 })
+    const insert = await artists.insert({ name: 'Spinal Tap', volume: 11, genre: 'metal' })
     expect(insert.id).toBe(1)
+    const row = await artists.oneRow({ id: insert.id })
+    expectTypeOf(row.genre).toEqualTypeOf<'rock' | 'metal' | 'folk' | undefined>()
+    expect(row.genre).toBe('metal')
   }
 )
 
 test( 'insert rejects unknown and missing columns',
   async () => {
     const artists = await db.table('artists')
-    // @ts-expect-error: 'genre' is not a column
-    const bad1 = () => artists.insert({ name: 'Nigel', genre: 'Rock' })
+    // @ts-expect-error: 'label' is not a column
+    const bad1 = () => artists.insert({ name: 'Nigel', label: 'Polymer' })
     // @ts-expect-error: 'name' is required
     const bad2 = () => artists.insert({ volume: 10 })
     // @ts-expect-error: volume must be a number
     const bad3 = () => artists.insert({ name: 'David', volume: 'eleven' })
-    expect([bad1, bad2, bad3]).toHaveLength(3)
+    // @ts-expect-error: genre must be one of the values: rock|metal|folk
+    const bad4 = () => artists.insert({ name: 'David', genre: 'jazz' })
+    expect([bad1, bad2, bad3, bad4]).toHaveLength(4)
   }
 )
 
@@ -87,8 +93,8 @@ test( 'fetch methods return typed rows',
     const row = await artists.fetchOne({ id: 1 })
     expectTypeOf(row).toEqualTypeOf<ArtistsTableRow>()
     expect(row.name).toBe('Spinal Tap')
-    // @ts-expect-error: 'genre' is not a column in the row
-    expect(row.genre).toBeUndefined()
+    // @ts-expect-error: 'label' is not a column in the row
+    expect(row.label).toBeUndefined()
 
     const any = await artists.fetchAny({ name: 'Nobody' })
     expectTypeOf(any).toEqualTypeOf<ArtistsTableRow | undefined>()

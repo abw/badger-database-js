@@ -78,8 +78,8 @@ export const VALID_CONNECTION_ALIASES = splitHash(
 )
 
 export const VALID_TABLE_COLUMN_KEYS = splitHash(
-  'id readonly required fixed key type column tableColumn'
+  'id readonly required fixed key type values column tableColumn'
 )
 
-export const MATCH_VALID_FRAGMENT_KEY = /^(id|readonly|required|fixed|key|(type|column)=.*)/
+export const MATCH_VALID_FRAGMENT_KEY = /^(id|readonly|required|fixed|key|(type|values|column)=.*)/
 
