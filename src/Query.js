@@ -1,5 +1,5 @@
 import Builder from './Builder.js'
-import { fail, isArray, isFunction, isString } from "@abw/badger-utils";
+import { fail, isArray, isFunction, isString, noValue } from "@abw/badger-utils";
 import { addDebugMethod, missing } from './Utils/index.js';
 
 export class Query {
@@ -62,13 +62,15 @@ export class Query {
     return this.engine.all(sql, values, options)
   }
 
-  queryArgs(args) {
+  queryArgs(args=[ ]) {
+    // params may be explicitly undefined, e.g. run(sql, undefined, options)
+    if (args.length > 1 && noValue(args[0])) {
+      args.shift()
+    }
     const params = isArray(args[0])
       ? args.shift()
       : [ ];
-    const options = args.length
-      ? args.shift()
-      : { };
+    const options = (args.length && args.shift()) || { };
     return [
       this.allValues(params),
       this.transact

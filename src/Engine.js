@@ -1,7 +1,7 @@
 import { Pool } from 'tarn';
 import { allColumns, doubleQuote, equals, whereTrue, BEGIN, COMMIT, ROLLBACK } from './Constants.js';
 import { missing, notImplementedInBaseClass, SQLParseError, unexpectedRowCount, addDebugMethod } from "./Utils/index.js";
-import { hasValue, isArray, isObject, splitList } from '@abw/badger-utils';
+import { hasValue, isArray, isObject, noValue, splitList } from '@abw/badger-utils';
 
 const notImplemented = notImplementedInBaseClass('Engine');
 
@@ -162,13 +162,15 @@ export class Engine {
     };
   }
 
-  queryArgs(args) {
+  queryArgs(args=[ ]) {
+    // params may be explicitly undefined, e.g. run(sql, undefined, options)
+    if (args.length > 1 && noValue(args[0])) {
+      args.shift()
+    }
     const params = isArray(args[0])
       ? args.shift()
       : [ ];
-    const options = args.length
-      ? args.shift()
-      : { };
+    const options = (args.length && args.shift()) || { };
     return [params, options];
   }
 

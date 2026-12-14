@@ -17,8 +17,8 @@ export class Database extends Queryable {
   constructor(engine, config={}) {
     super(engine, config);
     this.config    = config = { ...defaults, ...config };
-    this.queries   = config.queries;
-    this.fragments = config.fragments;
+    this.queries   = config.queries   || { };
+    this.fragments = config.fragments || { };
     this.tables    = config.tablesObject || new config.tablesClass(config.tables);
     this.initDatabase(config)
     addDebugMethod(this, 'database', config);
