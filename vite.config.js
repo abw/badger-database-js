@@ -8,7 +8,7 @@ export default defineConfig({
     dts({
       // bundle the declarations into one index.d.ts: the source uses
       // extensionless imports which NodeNext consumers can't resolve
-      rollupTypes: true,
+      bundleTypes: true,
       exclude: [
         'test',
         'website'
