@@ -4,8 +4,8 @@
 // the test: `tsc --noEmit` reports an error if the line they precede does
 // NOT have a type error.
 import { expect, expectTypeOf, test } from 'vitest'
-import { connect } from '@/src/Database'
-import { InsertResult, TableRecord } from '@/src/types'
+import { connect, Database } from '@/src/Database'
+import { DatabaseInstance, InsertResult, TableRecord } from '@/src/types'
 
 // Types generated from test/typescript/types/schema.ts
 import type { AlbumsTable, ArtistsTable, ArtistsTableRow, DemoDatabase } from '@/test/typescript/types/types'
@@ -41,6 +41,19 @@ const db = connect<DemoDatabase>({
     }
   }
 })
+
+test( 'a subclass of a typed database is a DatabaseInstance',
+  () => {
+    // A subclass is compared with DatabaseInstance member by member, so
+    // table() must return a TableInstance for any table name, including
+    // the albums table which has a custom tableClass
+    class MyDatabase extends Database<DemoDatabase> {
+      extra = 'extra'
+    }
+    const accept = (db: DatabaseInstance) => db
+    expectTypeOf(accept).toBeCallableWith(new MyDatabase(db.engine))
+  }
+)
 
 test( 'table name must be in the model',
   async () => {

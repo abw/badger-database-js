@@ -210,10 +210,12 @@ export type AnyTable = Record<TableMethod, AnyData> & {
 /**
  * The type of the table object returned by `db.table(name)` for a table type.
  * This is the custom table class if the table type has a `tableClass`,
- * otherwise a {@link TableInstance}.
+ * otherwise a {@link TableInstance}.  The custom class must be a
+ * {@link TableInstance}, so that a typed database (or a subclass of one) is
+ * still a {@link DatabaseInstance}.
  */
 export type TableFor<T extends AnyTable> =
-  T extends { tableClass: infer C } ? C : TableInstance<T>
+  T extends { tableClass: infer C extends TableInstance } ? C : TableInstance<T>
 
 /**
  * The generated type for a relation on a table, e.g.
