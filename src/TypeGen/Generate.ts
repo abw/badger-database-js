@@ -36,7 +36,7 @@ export const generateDatabaseTypes = (
 ): DatabaseTypes => {
   return {
     databaseTypeName: generateDatabaseTypeName(database.name, options),
-    tablesTypes: generateTablesTypes(database.tables)
+    tablesTypes: generateTablesTypes(database.tables, options)
   }
 }
 

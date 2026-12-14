@@ -4,6 +4,7 @@ import {
   defaultDatabaseTypeNameGenerator,
   defaultTableColumnsTypeNameGenerator,
   defaultTableTypeNameGenerator,
+  generateDatabaseTypes,
   generateTableTypeNames
 } from '@/src/TypeGen'
 
@@ -112,4 +113,22 @@ test( 'generateTableTypeNames("artists") with custom table columns type generato
       delete: 'TableArtistsDeleteAction',
     }
   })
+)
+test( 'generateDatabaseTypes() passes options to table type generators',
+  () => {
+    const types = generateDatabaseTypes(
+      {
+        name: 'music',
+        tables: {
+          artists: { columns: 'id name' }
+        }
+      },
+      {
+        tableTypeNameGenerator: name =>
+          `Table${snakeToStudly(name)}`
+      }
+    )
+    expect(types.databaseTypeName).toBe('MusicDatabase')
+    expect(types.tablesTypes.artists.typeNames.table).toBe('TableArtists')
+  }
 )
