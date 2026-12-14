@@ -397,6 +397,28 @@ console.log(tracks[1].title);  // Breathe
 console.log(tracks[2].title);  // On the Run
 ```
 
+## TypeScript
+
+Version 2 is written in TypeScript and includes type declarations.  You can
+also generate types from your database schema using the `typegen()` function.
+Pass the generated database type to `connect()` and the table names, the
+parameters for table methods like `insert()` and `fetchOne()`, and the rows
+and records they return are all type checked.
+
+```ts
+import { connect } from '@abw/badger-database'
+import type { MusicDatabase } from './music-types'
+
+const db = connect<MusicDatabase>({ database: 'sqlite://music.db', tables })
+const artists = await db.table('artists')
+
+await artists.insert({ name: 'Spinal Tap', volume: 11 })   // OK
+await artists.insert({ volume: 11 })    // Error: name is required
+```
+
+See the [TypeScript](https://badgerpower.com/badger-database-js/typescript.html)
+page in the manual for details.
+
 Read the [fine manual](https://badgerpower.com/badger-database-js/) for
 further information.
 
