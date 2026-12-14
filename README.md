@@ -350,8 +350,8 @@ const db = connect({
     artists: {
       columns: 'id name',
       relations: {
-        // each arist has (potentially) many albums
-        albums: 'id => albums:artist_id'
+        // each artist has (potentially) many albums
+        albums: 'id => albums.artist_id'
       }
     },
     albums: {
