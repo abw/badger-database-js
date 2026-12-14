@@ -190,7 +190,6 @@ export class Where extends Builder {
 
   resolveIn(column: string, operator: string, values: any[]) {
     const database = this.lookupDatabase();
-    console.log(`adding ${column} ${operator} values: `, values);
     const ph = this.context.placeholder
     this.context.placeholder += values.length
     this.addValues(...values)
