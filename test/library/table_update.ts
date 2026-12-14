@@ -79,7 +79,7 @@ export function runTableUpdateTests(engine) {
   test( 'updateOne(), not found',
     async () => {
       const users = await db.table('users')
-      expect(
+      await expect(
         () => users.updateOne(
           { name:  'Roberto Badger' },
           { email: 'bobby@badgerpower.co.uk' }
@@ -252,7 +252,7 @@ export function runTableUpdateTests(engine) {
   test( 'updateAll() not found with reload error',
     async () => {
       const users = await db.table('users')
-      expect(
+      await expect(
         () => users.updateAll(
           { name:  'Robbie Badger' },
           { email: 'bobby@badgerpower.co.uk' },
