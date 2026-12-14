@@ -752,7 +752,7 @@ export class Table<
   // Utility methods
   //-----------------------------------------------------------------------------
   tableFragments() {
-    return this.tableFragments
+    return this.fragments
   }
 
   identity(data: Record<string, any>) {

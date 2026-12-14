@@ -170,6 +170,15 @@ test( 'use database fragments from table',
   }
 )
 
+test( 'tableFragments()',
+  async () => {
+    const artists = await db.table('artists')
+    const fragments = artists.tableFragments()
+    expect(fragments.table).toBe('"artists"')
+    expect(fragments.columns).toBe('"artists"."id", "artists"."name"')
+  }
+)
+
 test( 'disconnect',
   () => db.disconnect()
 )
