@@ -2,7 +2,7 @@ import Builder, { BuilderContext } from '../Builder'
 
 export class Prefix extends Builder {
   static buildMethod = 'prefix'
-  prefix: string
+  prefix!: string
 
   initBuilder(prefix: string) {
     this.prefix = prefix;

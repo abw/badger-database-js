@@ -32,7 +32,8 @@ export const prepareColumnFragments = (
   return fragments.reduce(
     (result, fragment) => {
       const kv = fragment.split('=', 2);
-      const key = kv.shift();
+      // split() always returns at least one item
+      const key = kv.shift()!;
       result[key] = kv.length ? kv[0] : true;
       return result
     },
@@ -70,7 +71,7 @@ export const splitColumnFragments = (
     return fragments
   }
   else {
-    throwInvalidColumnFragments(table, column, spec, fragments)
+    return throwInvalidColumnFragments(table, column, spec, fragments)
   }
 }
 
@@ -79,11 +80,11 @@ export const throwInvalidColumnFragments = (
   column: string,
   spec: string,
   fragments: string[]
-) => {
+): never => {
   const invalid = invalidColumnFragments(fragments)
   const istr = joinListAnd( invalid.map( i => `'${i}'` ) )
   const reason = `${istr} ${invalid.length > 1 ? 'are' : 'is'} not valid`
-  throwColumnValidationError(
+  return throwColumnValidationError(
     'invalidColumnSpec',
     { table, column, spec, reason }
   )
@@ -304,7 +305,8 @@ export const prepareColumnsArray = (
   return columns.reduce(
     (columns, spec) => {
       const fragments = spec.split(bitSplitter)
-      const column = fragments.shift()
+      // split() always returns at least one item
+      const column = fragments.shift()!
       if (areValidColumnFragments(fragments)) {
         columns[column] = prepareColumnFragments(table, column, fragments);
       }

@@ -51,13 +51,14 @@ const isHex = (color: string): RGB | null => {
 }
 
 const ANSIescapeCodes = (color: string, base: ANSIRGBKey ='fg') => {
-  const codes = [ ]
+  const codes: number[] = [ ]
   const pair  = color.split(/ /, 2)
-  const hue   = pair.pop()
+  // split() always returns at least one item
+  const hue   = pair.pop()!
   const code  = (base ? ANSIColors[base] : 0) + ANSIColors[hue]
   codes.push(code)
   if (pair.length) {
-    const shade = pair.length ? pair.shift() : 'dark';
+    const shade = pair.shift()!;
     codes.push(ANSIColors[shade])
   }
   return ANSIStart + codes.join(';') + ANSIEnd
@@ -78,7 +79,7 @@ export const ANSIescape = (
   colors: ANSIColour = { }
 ) => {
   const col = isObject(colors) ? colors : { fg: colors };
-  const escapes = [ ];
+  const escapes: string[] = [ ];
   if (col.bg) {
     escapes.push(ANSIescapeCode(col.bg, 'bg'));
   }

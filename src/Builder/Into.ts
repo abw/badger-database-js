@@ -15,9 +15,9 @@ export class Into extends Builder {
   static keyword     = INTO
   static joint       = comma
 
-  tableName: string
+  tableName?: string
 
-  static generateSQL(values: Stringable | Stringable[], context?: BuilderContext) {
+  static generateSQL(values: Stringable | Stringable[], context: BuilderContext) {
     const keyword  = this.keyword;
     const joint    = this.joint;
     const database = context.database;

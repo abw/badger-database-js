@@ -86,7 +86,7 @@ export interface BuilderMethods {
    * @example
    * query.order({ columns: 'surname forename', dir: 'DESC' }) // object form
    */
-  order(orderBy: OrderColumn, ...moreOrders: OrderColumn[]): this
+  order(orderBy?: OrderColumn, ...moreOrders: OrderColumn[]): this
   /**
    * Add an `order by ...` clause to the query.
    * @example
@@ -98,7 +98,7 @@ export interface BuilderMethods {
    * @example
    * query.orderBy({ columns: 'surname forename', dir: 'DESC' }) // object form
    */
-  orderBy(orderBy: OrderColumn, ...moreOrders: OrderColumn[]): this
+  orderBy(orderBy?: OrderColumn, ...moreOrders: OrderColumn[]): this
   /**
    * Add an `group by ...` clause to the query.
    * @example
@@ -232,7 +232,7 @@ export interface BuilderMethods {
    * // returning users.id as user_id, users.name as user_name
    * query.returning({ table: 'users', columns: 'id name', prefix: 'user_' })
    */
-  returning(column: SelectColumn, ...moreColumns: SelectColumn[]): this
+  returning(column?: SelectColumn, ...moreColumns: SelectColumn[]): this
   /**
    * Create an `update ...` query.
    * @example
@@ -327,13 +327,13 @@ export const builderProxy = (
           // the builder method to define a static validFor item to list the
           // top-level queries that it can appear in, e.g. 'SELECT INSERT'
           if (! valid && bclass.validFor) {
-            valid = Boolean(splitHash(bclass.validFor)[options.keyword])
+            valid = Boolean(splitHash(bclass.validFor)[options.keyword!])
           }
 
           // if it's not valid then we throw an error
           if (! valid) {
             throw new QueryBuilderError(
-              `${prop}() is not a valid builder method for ${article(options.keyword)} ${options.keyword} query.`
+              `${prop}() is not a valid builder method for ${article(options.keyword!)} ${options.keyword} query.`
             );
           }
         }

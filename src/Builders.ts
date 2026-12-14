@@ -41,8 +41,9 @@ export const registerBuilder = (module: typeof Builder) => {
   // Multiple aliases can be specified in buildAlias as an array or string which
   // will be split on commas and/or whitespace.  This is what we use to map builder
   // methods, e.g. select().from(), etc., onto the relevant modules.
-  [module.buildMethod, ...splitList(module.buildAlias)].forEach(
-    (name: string) => Builders[name] = module
+  const names = [module.buildMethod, ...splitList(module.buildAlias)] as string[]
+  names.forEach(
+    name => Builders[name] = module
   )
 
   // Builder modules have a slot that they use in the context.  Sometimes multiple

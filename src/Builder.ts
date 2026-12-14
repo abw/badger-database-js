@@ -5,7 +5,8 @@ import { fail, format, hasValue, isArray, isFunction, isObject, isString, noValu
 
 export type BuildersTable = Record<string, typeof Builder>
 export const Builders: BuildersTable = { }
-export const Generators = { }
+// slot name => [builder class, build order]
+export const Generators: Record<string, [typeof Builder, number]> = { }
 
 const defaultContext = (): BuilderContext => ({
   setValues:    [ ],
@@ -58,15 +59,15 @@ export class Builder {
 
   parent?: Builder
   args: any
-  messages: BuilderMessages
-  method: string
-  slot: string
-  errorType: new (message: string) => void
-  context: BuilderContext
+  messages?: BuilderMessages
+  method?: string
+  slot?: string
+  errorType?: new (message: string) => void
+  context!: BuilderContext
   debug!: (message: string) => void
   debugData!: (message: string, data: any) => void
 
-  constructor(parent: Builder, ...args: any[]) {
+  constructor(parent: Builder | undefined, ...args: any[]) {
     this.parent   = parent;
     this.args     = args;
 
@@ -211,7 +212,8 @@ export class Builder {
 
   // resolve a link in the chain and merge into parent context
   resolve(context: BuilderContext, args={}) {
-    const slot = this.slot;
+    // every builder that resolves links has a slot (contextSlot or buildMethod)
+    const slot = this.slot!;
     this.context = {
       ...context,
       ...args
@@ -289,7 +291,7 @@ export class Builder {
   }
 
   quoteTableColumns(
-    table: string,
+    table: string | undefined,
     columns: string | string[],
     prefix?: string
   ): string[] {
@@ -339,7 +341,7 @@ export class Builder {
     ].join(' AS ')
   }
 
-  errorMsg(msgFormat: string, args: Record<string, any> = { }) {
+  errorMsg(msgFormat: string, args: Record<string, any> = { }): never {
     const method = this.method || unknown;
     return this.error(
       format(

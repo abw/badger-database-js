@@ -108,7 +108,7 @@ export type NamedQueryBuilder<Q = QueryableInstance> = {
 export type QueryFragments = Record<string, string>
 
 
-export type TablesConstructor = new (config: TablesConfig) => TablesInstance
+export type TablesConstructor = new (config?: TablesConfig) => TablesInstance
 // Loosely defined tables configuration
 // A table configuration can also be a custom Table class
 export type TablesConfig = Record<string, TableConfig | TableConstructor>
@@ -154,7 +154,8 @@ export type TableConstructor = new (
 ) => TableInstance<any>
 
 export type TableColumnsConfig = Record<string, TableColumnConfig> | string | string[]
-export type TableColumnConfig = Partial<TableColumn> | string
+// a column with no value (e.g. `email:` in YAML) has the default settings
+export type TableColumnConfig = Partial<TableColumn> | string | null | undefined
 export type TableColumns = Record<string, TableColumn>
 export type TableColumn = {
   id?:         boolean
@@ -383,7 +384,7 @@ export type DeleteResult = Record<string, any>
 export type RecordConstructor = new (
   table: TableInstance<any>,
   row: any,
-  config: RecordConfig,
+  config?: RecordConfig,
 ) => RecordInstance<any>
 // Custom record classes can define their own configuration options
 export type RecordConfig = DebugConfig & { [key: string]: any }

@@ -40,7 +40,7 @@ export class Where extends Builder {
   resolveLinkArray(criteria: string[]) {
     const database = this.lookupDatabase();
     if (criteria.length === 2) {
-      let match: RegExpMatchArray
+      let match: RegExpMatchArray | [string, undefined] | undefined
 
       if (isArray(criteria[1])) {
         // a two-element array can be [column, [operator]] or [column, [operator, value]]

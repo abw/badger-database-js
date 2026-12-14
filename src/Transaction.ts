@@ -12,8 +12,8 @@ export type TransactionConfig = DebugConfig & {
 export class Transaction {
   engine: EngineInstance
   completed: boolean
-  autoCommit: boolean
-  autoRollback: boolean
+  autoCommit?: boolean
+  autoRollback?: boolean
   connection: AnyClient
   debug!: (message: string) => void
   debugData!: (message: string, data: any) => void

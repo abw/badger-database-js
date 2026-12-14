@@ -3,7 +3,7 @@ import Builder, { BuilderContext } from '../Builder'
 export class Table extends Builder {
   static buildMethod = 'table'
 
-  tableName: string
+  tableName!: string
 
   initBuilder(table: string) {
     this.tableName = table;

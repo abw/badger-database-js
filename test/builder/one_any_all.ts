@@ -50,9 +50,9 @@ test( 'select one',
 test( 'select any',
   async () => {
     const row = await db.build.from('users').select('id name email').any();
-    expect(row.id).toBe(1)
-    expect(row.name).toBe('Bobby Badger')
-    expect(row.email).toBe('bobby@badgerpower.com')
+    expect(row?.id).toBe(1)
+    expect(row?.name).toBe('Bobby Badger')
+    expect(row?.email).toBe('bobby@badgerpower.com')
   }
 )
 

@@ -157,7 +157,7 @@ export const configEnv = (
  */
 export const parseDatabaseString = (string: string) => {
   const config = { } as DatabaseConnection
-  let match: RegExpMatchArray
+  let match: RegExpMatchArray | null
 
   if ((match = string.match(/^sqlite:\/\/(.*)/))) {
     // special case for sqlite which only has a filename (or ":memory:")
@@ -171,9 +171,10 @@ export const parseDatabaseString = (string: string) => {
   }
   else if ((match = string.match(MATCH_DATABASE_URL))) {
     // all other cases (e.g. mysql)
+    const parts = match
     Object.entries(MATCH_DATABASE_ELEMENTS).map(
       ([key, index]) => {
-        const value = match[index];
+        const value = parts[index];
         if (hasValue(value)) {
           config[key] = value;
         }

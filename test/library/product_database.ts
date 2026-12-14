@@ -26,7 +26,7 @@ class OrderItems extends Table {
   }
   async orderTotal(order_id) {
     const row = await this.any('orderTotal', [order_id])
-    return row.order_total;
+    return row?.order_total;
   }
 }
 

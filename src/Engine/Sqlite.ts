@@ -12,7 +12,7 @@ export class SqliteEngine extends Engine<SqliteClient> {
   static driver   = 'better-sqlite3'
   static protocol = 'sqlite'
 
-  filename: string
+  filename!: string
 
   configure(config) {
     // sqlite expects the filename first and then any options, so we copy

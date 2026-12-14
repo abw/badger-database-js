@@ -13,9 +13,8 @@ export const expandFragments = (
   query = query.trim();
   let sql = query;
   let runaway = 0;
-  const expanded = [ ];
+  const expanded: string[] = [ ];
 
-   
   while (true) {
     let replaced = false;
     sql = sql.replace(

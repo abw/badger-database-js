@@ -11,7 +11,7 @@ type MysqlConnection = {
 }
 type MysqlClient = {
   open: boolean
-  connection?: MysqlConnection
+  connection: MysqlConnection
   prepare: (sql: string) => Promise<MysqlClient>
   destroy(): void
 }

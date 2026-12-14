@@ -380,6 +380,7 @@ test( 'prepareColumns() with none more columns',
     expect(
       () => prepareColumns(
         'artists',
+        // @ts-expect-error: testing invalid input
         undefined
       )
     ).toThrowError(

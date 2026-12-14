@@ -20,19 +20,19 @@ export class From extends Builder {
     object: 'Invalid object with "<keys>" properties specified for query builder "<method>" component.  Valid properties are "tables", "table" and "as".',
   }
 
-  tableName: string
+  tableName?: string
 
-  initBuilder(...tables: string[]) {
+  initBuilder(...tables: FromTable[]) {
     // store the table name for subsequent columns() calls to use, but
     // we need to be careful to only handle the valid cases, e.g. where
     // it's a string (which might contain multiple table names), an
     // array of [table, alias], or an object containing 'table'
-    const table: FromTable = tables.at(-1);
+    const table = tables.at(-1);
     if (isString(table)) {
       this.tableName = splitList(table).at(-1) as string;
     }
     else if (isArray(table) && (table as string[]).length === 2) {
-      this.tableName = table[1];
+      this.tableName = (table as string[])[1];
     }
     else if (isObject(table) && (table as FromTableObject).as) {
       this.tableName = (table as FromTableObject).as;

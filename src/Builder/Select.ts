@@ -22,7 +22,7 @@ export class Select extends Builder {
     object: 'Invalid object with "<keys>" properties specified for query builder "<method>" component.  Valid properties are "columns", "column", "table", "prefix" and "as".',
   }
 
-  resolveLinkString(columns: string | string[], table: string, prefix?: string) {
+  resolveLinkString(columns: string | string[], table?: string, prefix?: string) {
     return this.quoteTableColumns(table, columns, prefix)
   }
 

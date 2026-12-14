@@ -176,11 +176,13 @@ export function unexpectedRowCount(n: number, action='returned'): never {
  * hurl('oops', 'badger');  // throws error: Unexpected badger encountered
  * ```
  */
+export type Thrower<T> = (fmt: keyof T, data: object) => never
+
 export const thrower = <T extends Record<string,string>>(
   formats: T,
   error: new (message: string) => Error = Error,
-) =>
-    (fmt: keyof T, data: object) => {
+): Thrower<T> =>
+    (fmt: keyof T, data: object): never => {
       const message = format(
         formats[fmt] || fail("Invalid message format: ", fmt as string),
         data
@@ -209,7 +211,7 @@ const COLUMN_VALIDATION_ERRORS = {
  * // throws ColumnValidationError: The "id" column is readonly in the users table
  * ```
  */
-export const throwColumnValidationError = thrower<typeof COLUMN_VALIDATION_ERRORS>(
+export const throwColumnValidationError: Thrower<typeof COLUMN_VALIDATION_ERRORS> = thrower(
   COLUMN_VALIDATION_ERRORS,
   ColumnValidationError
 )
@@ -226,7 +228,7 @@ const DELETE_ERRORS =   {
  * // throws DeletedRecordError: Cannot update deleted users record #99
  * ```
  */
-export const throwDeletedRecordError = thrower<typeof DELETE_ERRORS>(
+export const throwDeletedRecordError: Thrower<typeof DELETE_ERRORS> = thrower(
   DELETE_ERRORS,
   DeletedRecordError
 )

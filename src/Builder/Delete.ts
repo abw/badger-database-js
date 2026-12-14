@@ -1,5 +1,5 @@
 import { isArray } from '@abw/badger-utils'
-import Builder from '../Builder.js'
+import Builder, { Stringable } from '../Builder.js'
 import { comma, DELETE } from '../Constants'
 import { spaceAfter } from '../Utils/Space'
 
@@ -22,10 +22,11 @@ export class Delete extends Builder {
     object: 'Invalid object with "<keys>" properties specified for query builder "<method>" component.  Valid properties are "columns", "column", "table" and "prefix".',
   }
 
-  static generateSQL(values?: string[]) {
+  // the values for the delete slot are always an array (see resolveLink())
+  static generateSQL(values?: Stringable | Stringable[]) {
     const keyword = this.keyword;
     const joint   = this.joint;
-    return values && values.length
+    return values && (values as Stringable[]).length
       ? spaceAfter(keyword) + (isArray(values) ? values.join(joint) : values)
       : keyword;
   }
@@ -41,7 +42,7 @@ export class Delete extends Builder {
 
   resolveLinkString(
     columns: string | string[],
-    table: string,
+    table?: string,
     prefix?: string
   ) {
     return this.quoteTableColumns(table, columns, prefix)

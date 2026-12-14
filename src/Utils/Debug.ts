@@ -4,7 +4,7 @@ import { doNothing, fail, isBoolean, isObject } from '@abw/badger-utils'
 export function Debugger(
   enabled: boolean,
   prefix='',
-  color: string     // TODO
+  color?: string     // TODO
 ) {
   return enabled
     ? prefix
@@ -186,8 +186,8 @@ export const addDebugMethod = (
   ...configs: DebugConfig[]
 ) => {
   const options = getDebug(name, ...configs);
-  const enabled = options.debug;
-  const prefix  = options.debugPrefix || options.prefix;
+  const enabled = options.debug ?? false;
+  const prefix  = options.debugPrefix || options.prefix || '';
   const color   = options.debugColor  || options.color;
   const preline = prefix.length > debugWidth - 2
     ? prefix + "\n" + "".padEnd(debugWidth, '-') + '> '
@@ -203,7 +203,7 @@ export const addDebugMethod = (
 function DataDebugger(
   enabled: boolean,
   prefix: string,
-  color: string,
+  color: string | undefined,
   length:number = debugWidth
 ) {
   return enabled

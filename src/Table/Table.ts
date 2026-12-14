@@ -55,15 +55,17 @@ export type AnyTable = {
 export class Table<
   T extends AnyTable = AnyTable,
 > extends Queryable {
+  // a table always has a database (Queryable has it as optional)
+  declare database: DatabaseInstance
   config: TableSpec
   table: string
   columns: TableColumns
   readonly: string[]
   required: string[]
   keys: string[]
-  id: string
+  id?: string
   recordClass: RecordConstructor
-  recordConfig: RecordConfig
+  recordConfig?: RecordConfig
   relations: RelationsConfig
   // aliased methods, see methodAliases above
   declare insertRow:     this['insertOneRow']
@@ -83,11 +85,12 @@ export class Table<
     super(database.engine, config);
     this.config        = this.configure(config) || config;
     this.database      = database || fail("No database specified");
-    this.table         = config.table;
-    this.columns       = prepareColumns(config.table, config.columns);
+    // the table name is always set by the Tables provider
+    this.table         = config.table!;
+    this.columns       = prepareColumns(this.table, config.columns);
     this.readonly      = Object.keys(this.columns).filter( key => this.columns[key].readonly );
     this.required      = Object.keys(this.columns).filter( key => this.columns[key].required );
-    const { id, keys } = prepareKeys(config.table, config, this.columns);
+    const { id, keys } = prepareKeys(this.table, config, this.columns);
     this.keys          = keys
     this.id            = id
     this.recordClass   = config.recordClass || RecordClass;
@@ -306,7 +309,7 @@ export class Table<
     }
     else {
       return options.reload
-        ? undefined
+        ? undefined as O extends { reload: true } ? undefined : never
         : update as UpdateOneResult<T, O>;
     }
   }
@@ -363,9 +366,11 @@ export class Table<
     // usual case we can reload the rows using the original selection
     // criteria (where).  But we might have done an update which changes
     // that selection criteria (set), so we should use those values instead.
-    const fetch = { };
-    Object.keys(where).map(
-      key => fetch[key] = firstValue(set[key], where[key])
+    const fetch: AnyData = { };
+    // reloading requires selection criteria
+    const criteria = where!
+    Object.keys(criteria).map(
+      key => fetch[key] = firstValue(set[key], criteria[key])
     );
     return this.oneRow(fetch, options);
   }
@@ -391,15 +396,15 @@ export class Table<
   }
 
   async validateDelete(
-    where: ColumnsForMethod<T, DeleteMethod>,
-    options: DeleteOptions
+    where?: ColumnsForMethod<T, DeleteMethod>,
+    options?: DeleteOptions
   ) {
     const [ , , criteria] = this.checkWhereColumns(where, options);
     return criteria;
   }
 
   async deleted(
-    _where: ColumnsForMethod<T, DeleteMethod>,
+    _where: ColumnsForMethod<T, DeleteMethod> | undefined,
     result: DeleteResult,
     _options?: DeleteOptions
   ) {
@@ -683,8 +688,8 @@ export class Table<
   }
 
   checkWhereColumns(
-    where: ColumnsForMethod<T, SelectMethod>,
-    options: CheckColumnsOptions
+    where?: ColumnsForMethod<T, SelectMethod>,
+    options?: CheckColumnsOptions
   ) {
     return this.checkColumns(where, options)
   }
@@ -712,7 +717,8 @@ export class Table<
         columns: Object.keys(this.columns)
       })
     }
-    return this.build.select(...args).from(this.table)
+    // args now has at least one item
+    return this.build.select(...args as [SelectColumn, ...SelectColumn[]]).from(this.table)
   }
 
   //-----------------------------------------------------------------------------

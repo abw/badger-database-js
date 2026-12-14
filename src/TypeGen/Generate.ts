@@ -89,7 +89,7 @@ export const generateClassImports = (
   options: TypeGenOptions = { }
 ): string[] => {
   const { tableClasses = { }, recordClasses = { } } = options
-  const imports = [ ]
+  const imports: string[] = [ ]
   for (const [classes, option, typeName] of [
     [tableClasses,  'tableClasses',  generateTableClassTypeName],
     [recordClasses, 'recordClasses', generateRecordClassTypeName],

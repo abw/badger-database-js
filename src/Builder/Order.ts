@@ -24,7 +24,7 @@ export class Order extends Builder {
     object: 'Invalid object with "<keys>" properties specified for query builder "<method>" component.  Valid properties are "columns", "column", "direction", "dir", "asc" and "desc".',
   };
 
-  resolveLinkString(order: string | string[], dir?: string) {
+  resolveLinkString(order: string | string[], dir?: string | false) {
     return splitList(order).map(
       (column: string) => this.constructOrder(column)
     ).join(', ') + (dir ? space + dir : '')
@@ -52,7 +52,7 @@ export class Order extends Builder {
     this.errorMsg('object', { keys: Object.keys(order).sort().join(', ') });
   }
 
-  constructOrder(column: string, dir?: string) {
+  constructOrder(column: string, dir?: string | false) {
     return this.quote(column) + (dir ? space + dir : '');
   }
 }

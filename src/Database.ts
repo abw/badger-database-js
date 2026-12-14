@@ -26,10 +26,10 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   config: ConnectConfig
   tables: TablesInstance<D>
   // build: BuilderProxy
-  state: {
+  state!: {
     table: Record<string, TableInstance>
   }
-  model: DatabaseModel<D>
+  model!: DatabaseModel<D>
   waiter: any     // TODO: type the waiter proxy
 
   constructor(
@@ -40,7 +40,7 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
     this.config    = config = { ...defaults, ...config };
     this.queries   = config.queries   || { };
     this.fragments = config.fragments || { };
-    this.tables    = (config.tablesObject || new config.tablesClass(config.tables)) as Tables<D>
+    this.tables    = (config.tablesObject || new config.tablesClass!(config.tables)) as Tables<D>
     this.initDatabase(config)
     addDebugMethod(this, 'database', config);
   }

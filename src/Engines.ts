@@ -16,7 +16,7 @@ export const registerEngine = (engine: EngineClass) => {
   const ructor   = (config: DatabaseConnection) => new engine(config)
   const protocol = (engine as unknown as typeof Engine).protocol;
   const alias    = (engine as unknown as typeof Engine).alias;
-  [protocol, ...splitList(alias) as string[]].forEach(
+  ([protocol, ...splitList(alias)] as string[]).forEach(
     name => Engines[name] = ructor
   )
 }

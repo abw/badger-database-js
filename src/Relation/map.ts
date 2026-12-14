@@ -9,7 +9,8 @@ import { RelationFunction, RelationMap } from '../types'
  */
 export const map: RelationFunction<RelationMap> = async (record, spec) => {
   const where   = whereRelation(record, spec);
-  const key     = spec.key || record.table.id;
+  // a map relation needs a key: the table id by default
+  const key     = (spec.key || record.table.id)!;
   const value   = spec.value;
   const table   = await record.database.table(spec.table);
   const records = await table.allRecords(where);

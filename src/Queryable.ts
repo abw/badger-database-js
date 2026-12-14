@@ -12,9 +12,9 @@ export class Queryable {
   engine: EngineInstance
   transact?: TransactionInstance
   database?: DatabaseInstance
-  queries: NamedQueries<this>
-  fragments: QueryFragments
-  build: BuilderProxy
+  queries!: NamedQueries<this>
+  fragments!: QueryFragments
+  build!: BuilderProxy
 
   debug!: (message: string) => void
   debugData!: (message: string, data: any) => void
@@ -128,15 +128,15 @@ export class Queryable {
     )
   }
 
-  async loadedOne(row: QueryRow, _options: FetchOptions) {
+  async loadedOne(row: QueryRow, _options?: FetchOptions) {
     return row;
   }
 
-  async loadedAny(row: QueryRow | undefined, _options: FetchOptions): Promise<QueryRow | undefined> {
+  async loadedAny(row: QueryRow | undefined, _options?: FetchOptions): Promise<QueryRow | undefined> {
     return row;
   }
 
-  async loadedAll(rows: QueryRow[], _options: FetchOptions) {
+  async loadedAll(rows: QueryRow[], _options?: FetchOptions) {
     return rows;
   }
 }

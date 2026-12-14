@@ -14,7 +14,7 @@ export class Simple<T=any> extends Builder {
       + (isArray(values) ? values.at(-1) : values);
   }
 
-  value: T
+  value!: T
 
   initBuilder(value: T) {
     this.value = value;
@@ -23,7 +23,7 @@ export class Simple<T=any> extends Builder {
   resolve(context: BuilderContext) {
     this.context = {
       ...context,
-      [this.slot]: this.value
+      [this.slot!]: this.value
     }
     return this.context;
   }
