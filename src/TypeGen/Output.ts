@@ -14,8 +14,10 @@ export const outputDatabaseTypes = (
   options: OutputTypesConfig = { }
 ) => {
   const { warning = WARNING } = options
+  const imports = types.imports || [ ]
   return [
     warning,
+    ...(imports.length ? [ ...imports, '' ] : [ ]),
     outputTablesTypes(types.tablesTypes),
     outputDatabaseType(types, options)
   ].join('\n')

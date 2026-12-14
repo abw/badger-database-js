@@ -10,6 +10,7 @@ import { InsertResult, TableRecord } from '@/src/types'
 // Types generated from test/typescript/types/schema.ts
 import type { AlbumsTable, ArtistsTable, ArtistsTableRow, DemoDatabase } from '@/test/typescript/types/types'
 import { schema } from '@/test/typescript/types/schema'
+import { Albums } from '@/test/typescript/types/classes'
 
 const db = connect<DemoDatabase>({
   database: 'sqlite:memory',
@@ -238,6 +239,33 @@ test( 'records have typed relations',
 
     // @ts-expect-error: 'tracks' is not a relation
     expect(artistAlbums[0].tracks).toBeUndefined()
+  }
+)
+
+test( 'custom table and record classes are typed',
+  async () => {
+    // db.table() and db.model return the custom table class
+    const albums = await db.table('albums')
+    expectTypeOf(albums).toEqualTypeOf<Albums>()
+    expect(albums).toBeInstanceOf(Albums)
+    const titles = await albums.titles()
+    expectTypeOf(titles).toEqualTypeOf<string[]>()
+    expect(titles).toStrictEqual(['Smell the Glove', 'This Is Spinal Tap'])
+    expectTypeOf(await db.model.albums).toEqualTypeOf<Albums>()
+
+    // records include the methods of the custom record class
+    const artists = await db.table('artists')
+    const artist  = await artists.oneRecord({ id: 1 })
+    expectTypeOf(artist.greeting).toEqualTypeOf<() => string>()
+    expect(artist.greeting()).toBe('Hello Spinal Tap')
+
+    // including records fetched via relations
+    const album = await albums.oneRecord({ title: 'Smell the Glove' })
+    const albumArtist = await album.artist
+    expect(albumArtist.greeting()).toBe('Hello Spinal Tap')
+
+    // @ts-expect-error: albums don't have a custom record class
+    expect(album.greeting).toBeUndefined()
   }
 )
 

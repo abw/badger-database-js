@@ -9,7 +9,7 @@ import { addDebugMethod } from './Utils'
 import { databaseBuilder } from './Builders'
 import { fail } from '@abw/badger-utils'
 import {
-  AnyDatabase, ConnectConfig, DatabaseModel, EngineInstance, TableFromDatabase,
+  AnyDatabase, ConnectConfig, DatabaseModel, EngineInstance, TableFor, TableFromDatabase,
   TransactionCode, TransactionDatabase,
   TableInstance, TableName, TablesInstance
 } from './types'
@@ -79,10 +79,10 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   async table<Name extends TableName<D>>(
     name: Name,
     options: Partial<TableConfig> = { }
-  ): Promise<TableInstance<TableFromDatabase<D, Name>>> {
+  ): Promise<TableFor<TableFromDatabase<D, Name>>> {
     return (
       this.state.table[name] ||= await this.initTable(name, options)
-    ) as TableInstance<TableFromDatabase<D, Name>>
+    ) as TableFor<TableFromDatabase<D, Name>>
   }
   async hasTable(name: TableName<D>) {
     return await this.tables.table(name);

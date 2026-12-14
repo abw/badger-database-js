@@ -190,7 +190,19 @@ export type AnyData = Record<string, any>
 export type RowData = QueryRow
 export type AnyTable = Record<TableMethod, AnyData> & {
   relations?: TableRelationTypes
+  /** The type of a custom table class for the table */
+  tableClass?: unknown
+  /** The type of a custom record class for the table */
+  recordClass?: unknown
 }
+
+/**
+ * The type of the table object returned by `db.table(name)` for a table type.
+ * This is the custom table class if the table type has a `tableClass`,
+ * otherwise a {@link TableInstance}.
+ */
+export type TableFor<T extends AnyTable> =
+  T extends { tableClass: infer C } ? C : TableInstance<T>
 
 /**
  * The generated type for a relation on a table, e.g.
@@ -222,7 +234,7 @@ export type TableName<Model extends AnyDatabase> =
  * as properties, e.g. `await db.model.artists`.
  */
 export type DatabaseModel<Model extends AnyDatabase = AnyDatabase> = {
-  [Name in TableName<Model>]: Promise<TableInstance<TableFromDatabase<Model, Name>>>
+  [Name in TableName<Model>]: Promise<TableFor<TableFromDatabase<Model, Name>>>
 }
 
 export type TableFromDatabase<
@@ -262,7 +274,9 @@ export type TableRow<T extends AnyTable = AnyTable> = ColumnsForMethod<T, RowMet
  * The record proxy allows row columns to be accessed directly on the record.
  */
 export type TableRecord<T extends AnyTable = AnyTable> =
-  RecordInstance<T> & TableRow<T> & TableRelations<T>
+  (T extends { recordClass: infer R } ? R : RecordInstance<T>)
+  & TableRow<T>
+  & TableRelations<T>
 
 /**
  * The result of fetching a relation, as described by a {@link RelationTypeSpec}.

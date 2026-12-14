@@ -4,6 +4,9 @@
 //   Any changes you make here may be lost.
 //==========================================================================
 
+import type { Albums as AlbumsTableClass } from './classes'
+import type { Artist as ArtistsTableRecordClass } from './classes'
+
 //---------------------------------------------------------------------------
 // Table: users
 //---------------------------------------------------------------------------
@@ -75,6 +78,7 @@ export type ArtistsTable = {
     albums: { type: 'many', table: AlbumsTable }
     album_titles: { type: 'map', table: AlbumsTable, value: 'title' }
   }
+  recordClass: ArtistsTableRecordClass
 }
 
 //---------------------------------------------------------------------------
@@ -115,6 +119,7 @@ export type AlbumsTable = {
     artist: { type: 'one', table: ArtistsTable }
     liner_notes: { type: 'unknown' }
   }
+  tableClass: AlbumsTableClass
 }
 
 //---------------------------------------------------------------------------

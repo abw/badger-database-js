@@ -4,7 +4,7 @@ import { RelationConfig, TableSpec, TablesConfig } from '../types'
 import { relationConfig } from '../Utils/Relation'
 import { prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from './Prepare'
 import {
-  ColumnsTypeNameGenerator,
+  ClassModule, ColumnsTypeNameGenerator,
   DatabaseTypes, MethodTypeNameGenerator, TableActionsColumnSpecs, TypeGenSchema,
   TableActionTypes, TableColumnSpecs, TablesTypes, TableTypeNames, TableTypes, TypeGenOptions,
   TypeNameGenerator
@@ -36,10 +36,72 @@ export const generateDatabaseTypes = (
   schema: TypeGenSchema,
   options: TypeGenOptions = { }
 ): DatabaseTypes => {
+  const tables = schema.tables || { }
   return {
     databaseTypeName: generateDatabaseTypeName(options),
-    tablesTypes: generateTablesTypes(schema.tables || { }, options)
+    tablesTypes: generateTablesTypes(tables, options),
+    imports: generateClassImports(Object.keys(tables), options),
   }
+}
+
+//--------------------------------------------------------------------------
+// Custom table and record classes
+//--------------------------------------------------------------------------
+/**
+ * Generate the name used for a custom table class in the generated types,
+ * e.g. `OrdersTableClass`.
+ */
+export const generateTableClassTypeName = (
+  table: string,
+  options: TypeGenOptions = { }
+) =>
+  `${generateTableTypeNames(table, options).table}Class`
+
+/**
+ * Generate the name used for a custom record class in the generated types,
+ * e.g. `OrdersTableRecordClass`.
+ */
+export const generateRecordClassTypeName = (
+  table: string,
+  options: TypeGenOptions = { }
+) =>
+  `${generateTableTypeNames(table, options).table}RecordClass`
+
+/**
+ * Generate a type import for a class, e.g.
+ * `import type OrdersTableClass from './Orders'`.
+ */
+export const generateClassImport = (
+  typeName: string,
+  classModule: ClassModule
+) =>
+  isString(classModule)
+    ? `import type ${typeName} from '${classModule}'`
+    : `import type { ${classModule.export} as ${typeName} } from '${classModule.module}'`
+
+/**
+ * Generate the type imports for the `tableClasses` and `recordClasses`
+ * options.  Throws an error if a class is specified for a table that isn't
+ * in the schema.
+ */
+export const generateClassImports = (
+  tableNames: string[],
+  options: TypeGenOptions = { }
+): string[] => {
+  const { tableClasses = { }, recordClasses = { } } = options
+  const imports = [ ]
+  for (const [classes, option, typeName] of [
+    [tableClasses,  'tableClasses',  generateTableClassTypeName],
+    [recordClasses, 'recordClasses', generateRecordClassTypeName],
+  ] as const) {
+    for (const [table, classModule] of Object.entries(classes)) {
+      if (! tableNames.includes(table)) {
+        fail(`Invalid table specified in ${option}: ${table}`)
+      }
+      imports.push(generateClassImport(typeName(table, options), classModule))
+    }
+  }
+  return imports
 }
 
 export const generateDatabaseTypeName = (
@@ -83,7 +145,13 @@ export const generateTableTypes = (
 ): TableTypes => {
   const typeNames = generateTableTypeNames(tableName, options)
   const relations = generateTableRelationTypes(tableName, tableSpec, options, tableNames)
-  const tableType = generateTableType(typeNames, relations)
+  const classes   = [
+    ...(options.tableClasses?.[tableName]
+      ? [ `tableClass: ${generateTableClassTypeName(tableName, options)}` ] : [ ]),
+    ...(options.recordClasses?.[tableName]
+      ? [ `recordClass: ${generateRecordClassTypeName(tableName, options)}` ] : [ ]),
+  ]
+  const tableType = generateTableType(typeNames, relations, classes)
   const rowType   = generateTableActionType(
     typeNames.row,
     prepareTableColumnSpecs(tableName, tableSpec)
@@ -153,7 +221,8 @@ export const generateTableActionType = (
 
 export const generateTableType = (
   typeNames: TableTypeNames,
-  relations: string[] = [ ]
+  relations: string[] = [ ],
+  classes: string[] = [ ]
 ) => {
   const actions = Object.entries(typeNames.actions).map(
     ([action, type]) => `  ${action}: ${type}`
@@ -169,6 +238,7 @@ export const generateTableType = (
         ? [ '  relations: {', ...relations.map( r => `    ${r}` ), '  }' ]
         : [ ]
     ),
+    ...classes.map( c => `  ${c}` ),
     `}`
   ].join('\n')
 }

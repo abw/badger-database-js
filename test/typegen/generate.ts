@@ -4,6 +4,7 @@ import {
   defaultDatabaseTypeNameGenerator,
   defaultTableColumnsTypeNameGenerator,
   defaultTableTypeNameGenerator,
+  generateClassImports,
   generateDatabaseTypes,
   generateTableRelationTypes,
   generateTableTypeNames
@@ -190,5 +191,52 @@ test( 'generateTableRelationTypes() does not modify the relation config',
     const relation = { type: 'many' as const, table: 'albums', from: 'id', to: 'artist_id' }
     generateTableRelationTypes('artists', { columns: 'id', relations: { albums: relation } })
     expect(relation).toStrictEqual({ type: 'many', table: 'albums', from: 'id', to: 'artist_id' })
+  }
+)
+
+//--------------------------------------------------------------------------
+// generateClassImports()
+//--------------------------------------------------------------------------
+test( 'generateClassImports() for default and named exports',
+  () => expect(
+    generateClassImports(
+      ['orders', 'users'],
+      {
+        tableClasses:  { orders: '../tables/Orders' },
+        recordClasses: {
+          orders: { module: '../records', export: 'Order' },
+          users:  '../records/User',
+        },
+      }
+    )
+  ).toStrictEqual([
+    "import type OrdersTableClass from '../tables/Orders'",
+    "import type { Order as OrdersTableRecordClass } from '../records'",
+    "import type UsersTableRecordClass from '../records/User'",
+  ])
+)
+
+test( 'generateClassImports() for a table not in the schema',
+  () => expect(
+    () => generateClassImports(['users'], { tableClasses: { orders: './Orders' } })
+  ).toThrow('Invalid table specified in tableClasses: orders')
+)
+
+test( 'generateDatabaseTypes() with table and record classes',
+  () => {
+    const types = generateDatabaseTypes(
+      { tables: { orders: { columns: 'id total' } } },
+      {
+        name: 'shop',
+        tableClasses:  { orders: './Orders' },
+        recordClasses: { orders: './Order' },
+      }
+    )
+    expect(types.imports).toStrictEqual([
+      "import type OrdersTableClass from './Orders'",
+      "import type OrdersTableRecordClass from './Order'",
+    ])
+    expect(types.tablesTypes.orders.tableType).toMatch('  tableClass: OrdersTableClass\n')
+    expect(types.tablesTypes.orders.tableType).toMatch('  recordClass: OrdersTableRecordClass\n')
   }
 )

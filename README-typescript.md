@@ -265,6 +265,31 @@ await record.update({ volume: 12 })                   // update() parameters are
 
 The same applies to the database `model`, e.g. `await db.model.artists`.
 
+#### Custom Table and Record Classes
+
+If a table has a custom table class (`tableClass`) or record class
+(`recordClass`) then tell the type generator where to find them with the
+`tableClasses` and `recordClasses` options.  These map table names to the
+module defining the class, relative to the output file.  Use a string for a
+default export, or an object with `module` and `export` for a named export.
+
+```ts
+await typegen(
+  databaseSchema,
+  {
+    name:          'music',
+    outputFile:    'src/music-types.ts',
+    tableClasses:  { albums: './tables/Albums' },
+    recordClasses: { artists: { module: './records', export: 'Artist' } },
+  }
+)
+```
+
+The generated types import the classes (as types only), so `db.table('albums')`
+returns an `Albums` object with all its custom methods typed, and artist
+records include the methods of the `Artist` record class.  The classes can
+use the generated types themselves, e.g. `class Albums extends Table<AlbumsTable>`.
+
 ### Work in Progress
 
 Like I already said, this is a work in progress.

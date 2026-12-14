@@ -5,6 +5,8 @@ import { TableActions, TablesConfig } from '../types'
 export type DatabaseTypes = {
   databaseTypeName: string,
   tablesTypes: TablesTypes
+  /** type imports for custom table and record classes */
+  imports?: string[]
 }
 
 /*
@@ -99,6 +101,17 @@ export type TypeGenSchema = {
 }
 
 /**
+ * The module that defines a class: a module path for a default export, or an
+ * object with the module path and the name of the export.
+ */
+export type ClassModule = string | { module: string, export: string }
+
+/**
+ * Record mapping table names to the {@link ClassModule} defining a class.
+ */
+export type ClassModules = Record<string, ClassModule>
+
+/**
  * Options that can be passed to various type generating functions.
  */
 export type TypeGenOptions = {
@@ -112,6 +125,20 @@ export type TypeGenOptions = {
    * over `name`.
    */
   typeName?: string
+  /**
+   * Custom table classes, mapping table names to the module that defines
+   * the class, relative to the output file, e.g. `{ orders: './Orders' }`.
+   * The generated table type includes the class so that `db.table('orders')`
+   * returns it.
+   */
+  tableClasses?: ClassModules
+  /**
+   * Custom record classes, mapping table names to the module that defines
+   * the class, relative to the output file, e.g. `{ orders: './Order' }`.
+   * The generated table type includes the class so that records for the
+   * table include its methods.
+   */
+  recordClasses?: ClassModules
   databaseTypeNameGenerator?: TypeNameGenerator
   tableTypeNameGenerator?: TypeNameGenerator
   tableMethodTypeNameGenerator?: MethodTypeNameGenerator
