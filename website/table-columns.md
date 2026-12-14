@@ -27,8 +27,9 @@ identifier (this is optional if the column is already called `id` as we assume
 that's the default name for the id column), `required` to indicate
 that a column must be provided when a row is inserted, `readonly` to indicate
 that a column cannot be inserted or updated, and `fixed` to indicated that the
-column can be inserted but then can't be updated.  Multiple flags can be added,
-each separated by a colon.
+column can be inserted but then can't be updated.  There's also `nullable`,
+which is used by the type generator (see [Column Types](#column-types)
+below).  Multiple flags can be added, each separated by a colon.
 
 ```js
 const db = connect({
@@ -222,6 +223,18 @@ generates `1 | 2 | 3 | 4 | 5`.
 Any other Typescript type can be specified as the `type`, e.g. `Date` or
 `string[]`.  Types containing whitespace or colons (e.g. `{ a: number }`)
 must be specified in the expanded form.
+
+Mark a column as `nullable` if it can be `NULL` in the database.  The type
+generator adds `| null` to its type, so that rows fetched from the table
+can have `null` for the column, and you can insert or update it with
+`null`, or select rows where it is `null` (`WHERE label IS NULL`).
+
+```js
+columns: 'id:type=number name:required label:nullable volume:type=number:nullable'
+```
+
+This generates `label?: string | null` and `volume?: number | null`.  Like
+the `type` and `values`, it isn't checked at runtime.
 
 ## Where Next?
 

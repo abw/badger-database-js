@@ -7,9 +7,30 @@ import { TableColumnSpecs, TableActionsColumnSpecs, TablesActionsColumnSpecs } f
  * Returns the Typescript type for a column.  This is the `type` specified
  * for the column, defaulting to `string`.  If the column has a list of
  * `values` then a union type is generated from them, e.g. `'a' | 'b'`, or
- * `1 | 2` for a column with `type=number`.
+ * `1 | 2` for a column with `type=number`.  If the column is `nullable`
+ * then `| null` is added, e.g. `string | null`.
  */
 export const prepareColumnType = (
+  table: string,
+  name: string,
+  column: Partial<TableColumn>
+): string => {
+  const type = prepareColumnBaseType(table, name, column)
+  if (! column.nullable) {
+    return type
+  }
+  // a function type must be in parentheses, e.g. `(() => void) | null`,
+  // otherwise the null is part of the function's return type
+  return type.includes('=>')
+    ? `(${type}) | null`
+    : `${type} | null`
+}
+
+/**
+ * Returns the Typescript type for a column without any `| null` for a
+ * nullable column.
+ */
+export const prepareColumnBaseType = (
   table: string,
   name: string,
   column: Partial<TableColumn>

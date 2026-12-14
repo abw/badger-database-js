@@ -69,6 +69,26 @@ test( 'prepareColumn("...")',
   }
 )
 
+test( 'prepareColumn("...") with nullable',
+  () => {
+    expect(
+      prepareColumn('artists', 'label', 'nullable:type=number')
+    ).toStrictEqual({
+      column: 'label',
+      nullable: true,
+      type: 'number',
+      tableColumn: 'artists.label'
+    })
+    expect(
+      prepareColumn('artists', 'label', { nullable: true })
+    ).toStrictEqual({
+      column: 'label',
+      nullable: true,
+      tableColumn: 'artists.label'
+    })
+  }
+)
+
 test( 'prepareColumn("...") throws error with invalid fragment',
   () => {
     expect(

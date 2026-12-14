@@ -164,6 +164,11 @@ export type TableColumn = {
   readonly?:   boolean
   fixed?:      boolean
   required?:   boolean
+  /**
+   * The column can be `NULL`.  Used by the type generator to add `| null`
+   * to the type of the column.  It isn't checked at runtime.
+   */
+  nullable?:   boolean
   type?:       string
   /**
    * The allowed values for a column, as an array or a string of values
@@ -178,7 +183,7 @@ export type TableColumn = {
 }
 
 
-export type TableColumnFragmentKey = 'id' | 'readonly' | 'required' | 'fixed' | 'key'
+export type TableColumnFragmentKey = 'id' | 'readonly' | 'required' | 'fixed' | 'key' | 'nullable'
 export type TableColumnFragmentValuableKey = 'type' | 'values' | 'column'
 export type TableColumnFragmentKeyValue = `${TableColumnFragmentValuableKey}=${string}`
 export type TableColumnFragment = TableColumnFragmentKey | TableColumnFragmentKeyValue

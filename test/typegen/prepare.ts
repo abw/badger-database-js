@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { prepareColumnType, prepareTableColumnSpecs } from '@/src/TypeGen/Prepare'
+import { prepareColumnType, prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from '@/src/TypeGen/Prepare'
 
 test( 'row columns: id is not optional',
   () => expect(
@@ -115,4 +115,64 @@ test( 'row columns with values in short form',
     { name: 'id',    type: 'number',                     optional: false },
     { name: 'genre', type: "'rock' | 'metal' | 'folk'", optional: false },
   ])
+)
+
+//--------------------------------------------------------------------------
+// nullable columns
+//--------------------------------------------------------------------------
+test( 'nullable column type',
+  () => expect(
+    prepareColumnType('artists', 'label', { nullable: true })
+  ).toBe('string | null')
+)
+
+test( 'nullable column type with type and values',
+  () => {
+    expect(
+      prepareColumnType('artists', 'volume', { type: 'number', nullable: true })
+    ).toBe('number | null')
+    expect(
+      prepareColumnType('artists', 'genre', { values: 'rock|metal', nullable: true })
+    ).toBe("'rock' | 'metal' | null")
+  }
+)
+
+test( 'nullable function type is in parentheses',
+  () => expect(
+    prepareColumnType('artists', 'callback', { type: '() => void', nullable: true })
+  ).toBe('(() => void) | null')
+)
+
+test( 'row columns with nullable in short form',
+  () => expect(
+    prepareTableColumnSpecs('artists', {
+      columns: 'id:type=number name:required label:nullable volume:type=number:nullable'
+    })
+  ).toStrictEqual([
+    { name: 'id',     type: 'number',        optional: false },
+    { name: 'name',   type: 'string',        optional: false },
+    { name: 'label',  type: 'string | null', optional: true },
+    { name: 'volume', type: 'number | null', optional: true },
+  ])
+)
+
+test( 'action columns with nullable columns',
+  () => {
+    const specs = prepareTableActionsColumnSpecs('artists', {
+      columns: 'id:type=number:readonly name:required label:nullable'
+    })
+    expect(specs.insert).toStrictEqual([
+      { name: 'name',  type: 'string',        optional: false },
+      { name: 'label', type: 'string | null', optional: true },
+    ])
+    expect(specs.update).toStrictEqual([
+      { name: 'name',  type: 'string',        optional: true },
+      { name: 'label', type: 'string | null', optional: true },
+    ])
+    expect(specs.select).toStrictEqual([
+      { name: 'id',    type: 'number',        optional: true },
+      { name: 'name',  type: 'string',        optional: true },
+      { name: 'label', type: 'string | null', optional: true },
+    ])
+  }
 )
