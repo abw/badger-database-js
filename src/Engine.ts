@@ -34,7 +34,7 @@ export abstract class Engine<Client=AnyClient> {
   driver: string
   quoteChar: string
   returning: boolean
-  pool: Pool<unknown>
+  pool: Pool<Client>
   escQuote: string
   debug!: (message: string) => void
   debugData!: (message: string, data: any) => void
@@ -107,7 +107,7 @@ export abstract class Engine<Client=AnyClient> {
   //-----------------------------------------------------------------------------
   async acquire(): Promise<Client> {
     this.debug("acquire()")
-    return this.pool.acquire().promise as Promise<Client>
+    return this.pool.acquire().promise
   }
 
   async release(connection: Client) {

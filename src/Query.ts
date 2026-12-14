@@ -119,7 +119,7 @@ export class Query {
     // In the usual case we just get one set of extra args and they
     // go at the end.  But if there's some need to jiggle the parameters
     // more then a function can be provided.
-    if (isFunction(where)) {
+    if (isFunction<QueryWhereFunction>(where)) {
       return where(wvalues, hvalues);
     }
     return [...wvalues, ...hvalues, ...where]

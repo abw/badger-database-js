@@ -147,7 +147,7 @@ export class Builder {
     // In the usual case we just get one set of extra args and they
     // go at the end.  But if there's some need to jiggle the parameters
     // more then a function can be provided.
-    if (isFunction(where)) {
+    if (isFunction<AllValuesWhereFunction>(where)) {
       return where(setValues, whereValues, havingValues);
     }
     return [...setValues, ...whereValues, ...havingValues, ...where]

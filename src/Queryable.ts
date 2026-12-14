@@ -34,8 +34,8 @@ export class Queryable {
       || fail("Invalid named query specified: ", source);
     // a named query can be a function which we call, returning either a string
     // or a query builder
-    return isFunction(query)
-      ? (query as NamedQueryBuilder)(this)
+    return isFunction<NamedQueryBuilder<this>>(query)
+      ? query(this)
       : query;
   }
 

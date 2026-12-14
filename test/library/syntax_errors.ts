@@ -32,7 +32,7 @@ export function runSyntaxErrorTests(engine) {
       }
       catch(e) {
         expect(e).toBeInstanceOf(SQLParseError)
-        expect(e.query).toBe('SELECT x\nFROM "pants"')
+        expect((e as SQLParseError).query).toBe('SELECT x\nFROM "pants"')
       }
     }
   )
