@@ -4,7 +4,7 @@ Before doing anything you should familiarise yourself with the documentation.
 The source is in the [website](website) directory.
 
 This is a Javascript port of an older Perl database abstraction layer. You can
-find a checked out version of that repository in /Users/abw/project/badger-database.
+find a checked out version of that repository in `/Users/abw/projects/badger-database`.
 There isn't much documentation for this version, except for the `README.md` and
 the embedded POD documentation in various files.  Sorry about that.
 
@@ -19,9 +19,9 @@ but ask if you're not sure.
 
 For an example of how these two versions co-exists, and to better understand
 the purpose of migration from the old version to the new, you should look at
-[/Users/abw/projects/cog](cog).  This is an old Perl project (still in use) which
+[cog](/Users/abw/projects/cog).  This is an old Perl project (still in use) which
 uses the old Perl version of badger-database.  Then look at
-[/Users/abw/projects/cog-js](cog-js) which is a re-write in Javascript which uses
+[cog-js](/Users/abw/projects/cog-js) which is a re-write in Javascript which uses
 the new badger-database-js.
 
 One important thing to note: they both use the database definitions files that
@@ -40,7 +40,7 @@ table name prepended, e.g. `user.id, user.email, user.forename`.  Table YAML
 files can also define their own custom `fragments` section.
 
 Each database table has a `Table` module and a `Record` module, some of which
-will be auto-generated at runtim.  The `Table` module is responsible for
+will be auto-generated at runtime.  The `Table` module is responsible for
 implementing queries that are run on a database table, e.g. inserting
 a new row, queries to select row, delete a row, etc.  The `Record` module is
 an implementation of the Active Record pattern.  It allows code to fetch,
@@ -51,8 +51,12 @@ be in the `perl/lib/Cog` directory, e.g. `perl/lib/Cog/Table/Users.pm`.  The
 same will be true for a `record_module`.
 
 The Javascript version (`cog-js`) has an adapter (`lib/Database/Tables.js`)
-which converts these names to a lower-case uri, e.g. `Cog::Table::Users` would
-become `Table/Users`.  It also does some other mapping of table configuration
+which loads the table configuration.  It calls `prepareTableConfig()` in
+`lib/Utils/Tables.js` which converts these module names to a path by removing
+the leading `Cog::` and replacing `::` with `/`, e.g. `Cog::Table::Users`
+becomes `Table/Users` (the case is unchanged).  The adapter then loads that
+module and uses its default export as the `tableClass` or `recordClass`.
+`prepareTableConfig()` also does some other mapping of table configuration
 options from the old Perl-style configuration to the new JS.  On that subject,
 note that the Javascript version is not a direct port of the Perl version.
 They're similar and the JS version is designed to do more-or-less the same
@@ -60,12 +64,13 @@ thing as the old Perl version, but having used the old Perl version for close
 to 20 years, I realised that there are some things that could be done better
 and have tried to make those changes in the new JS version.
 
-We'll start a session and I'll ask you to update this document.  We've worked
-before on other Javascript/Typescript badger modules.  In particular, badger-utils,
-badger-timestamp, badger-filesystem-js and badger-js.  You'll find those repositories
-checked out in directories alongside this one.  You should also have some
-memory of working with them (and me) which will help you understand who I am
-and how I like to work.
+This document is a work in progress and I'll ask you to update it as we go.
+
+We've worked before on other Javascript/Typescript badger modules.  In particular,
+badger-utils, badger-timestamp, badger-filesystem-js and badger-js.  You'll find
+those repositories checked out in directories alongside this one.  Looking at
+them (and any memories you have saved from working on them) will help you
+understand the conventions I use and how I like to work.
 
 If you don't understand something then ask.  "I don't know" is an acceptable
 answer.
