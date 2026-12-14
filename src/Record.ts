@@ -4,7 +4,7 @@ import { addDebugMethod } from './Utils/Debug.js'
 import { throwDeletedRecordError } from './Utils/Error.js'
 import { relationConfig } from './Utils/Relation.js'
 import {
-  AnyTable, ColumnsForMethod, DatabaseInstance, DeleteMethod, RecordConfig,
+  AnyTable, ColumnsForMethod, DatabaseInstance, DeleteMethod, RecordConfig, RecordRelation,
   TableInstance, TableRow, UpdateMethod, UpdateOptions
 } from './types'
 
@@ -74,10 +74,11 @@ export class Record<T extends AnyTable = AnyTable> {
     }
   }
 
-  async relation(name: string) {
+  async relation<Name extends string>(name: Name): Promise<RecordRelation<T, Name>> {
     this.debug('relation(%s)', name);
-    return this.relations[name]
-      ||= await this.initRelation(name);
+    return (
+      this.relations[name] ||= await this.initRelation(name)
+    ) as RecordRelation<T, Name>;
   }
 
   async initRelation(name: string) {

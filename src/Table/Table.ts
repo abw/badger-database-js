@@ -101,7 +101,7 @@ export class Table<
     addDebugMethod(this, 'table', { debugPrefix: `Table:${this.table}` }, config);
   }
 
-  configure(config: TableConfig) {
+  configure(config: TableConfig): TableConfig | void {
     return config;
   }
 
@@ -118,14 +118,16 @@ export class Table<
   //-----------------------------------------------------------------------------
   // Basic queries - insert
   //-----------------------------------------------------------------------------
-  insert<O extends InsertOptions = NoOptions>(
-    data: ColumnsForMethod<T, InsertMethod>,
-    options?: O
-  ): Promise<InsertOneResult<T, O>>
+  // NOTE: the array signature must come first because an array is also
+  // assignable to the untyped row data (Record<string, any>)
   insert<O extends InsertOptions = NoOptions>(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: O
   ): Promise<InsertOneResult<T, O>[]>
+  insert<O extends InsertOptions = NoOptions>(
+    data: ColumnsForMethod<T, InsertMethod>,
+    options?: O
+  ): Promise<InsertOneResult<T, O>>
   async insert(
     data: ColumnsForMethod<T, InsertMethod> | Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
@@ -409,7 +411,7 @@ export class Table<
   // fetch - using where data
   //-----------------------------------------------------------------------------
   prepareFetch(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options: FetchOptions = { }
   ) {
     const table = this.table;
@@ -426,7 +428,7 @@ export class Table<
   }
 
   async fetchOne<O extends FetchOptions = NoOptions>(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O>> {
     this.debugData("fetchOne()", { where, options });
@@ -435,7 +437,7 @@ export class Table<
   }
 
   async fetchAny<O extends FetchOptions = NoOptions>(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O> | undefined> {
     this.debugData("fetchAny()", { where, options });
@@ -446,7 +448,7 @@ export class Table<
   }
 
   async fetchAll<O extends FetchOptions = NoOptions>(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O>[]> {
     this.debugData("fetchAllRows()", { where, options });
@@ -455,7 +457,7 @@ export class Table<
   }
 
   async fetchOneRecord(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ): Promise<TableRecord<T>> {
     this.debugData("fetchOneRecord()", { where, options });
@@ -463,7 +465,7 @@ export class Table<
   }
 
   async fetchAnyRecord(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ): Promise<TableRecord<T> | undefined> {
     this.debugData("fetchAnyRecord()", { where, options });
@@ -471,7 +473,7 @@ export class Table<
   }
 
   async fetchAllRecords(
-    where: ColumnsForMethod<T, SelectMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ): Promise<TableRecord<T>[]> {
     this.debugData("fetchAllRecords()", { where, options });
