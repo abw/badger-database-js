@@ -186,7 +186,24 @@ export type TableMethod = TableActions | RowMethod
 
 export type AnyData = Record<string, any>
 export type RowData = QueryRow
-export type AnyTable = Record<TableMethod, AnyData>
+export type AnyTable = Record<TableMethod, AnyData> & {
+  relations?: TableRelationTypes
+}
+
+/**
+ * The generated type for a relation on a table, e.g.
+ * `{ type: 'many', table: AlbumsTable }`.  Relations that can't be typed
+ * (e.g. those with a custom `load` function) have a type of `unknown`.
+ */
+export type RelationTypeSpec =
+  | { type: 'one' | 'any' | 'many', table: AnyTable }
+  | { type: 'map', table: AnyTable, value?: string }
+  | { type: 'unknown' }
+
+/**
+ * Record mapping relation names to their {@link RelationTypeSpec} types.
+ */
+export type TableRelationTypes = { [name: string]: RelationTypeSpec }
 export type AnyDatabase = {
   // More to go here
   tables: Record<string, AnyTable>
@@ -242,7 +259,33 @@ export type TableRow<T extends AnyTable = AnyTable> = ColumnsForMethod<T, RowMet
  * The type of a record returned from a table, e.g. by `fetchOneRecord()`.
  * The record proxy allows row columns to be accessed directly on the record.
  */
-export type TableRecord<T extends AnyTable = AnyTable> = RecordInstance<T> & TableRow<T>
+export type TableRecord<T extends AnyTable = AnyTable> =
+  RecordInstance<T> & TableRow<T> & TableRelations<T>
+
+/**
+ * The result of fetching a relation, as described by a {@link RelationTypeSpec}.
+ */
+export type RelationResult<R> =
+  R extends { type: 'one', table: infer X extends AnyTable }
+    ? TableRecord<X>
+    : R extends { type: 'any', table: infer X extends AnyTable }
+      ? TableRecord<X> | undefined
+      : R extends { type: 'many', table: infer X extends AnyTable }
+        ? TableRecord<X>[]
+        : R extends { type: 'map', table: infer X extends AnyTable, value: infer V extends string }
+          ? { [key: string]: TableRow<X>[V] }
+          : R extends { type: 'map', table: infer X extends AnyTable }
+            ? { [key: string]: TableRecord<X> }
+            : unknown
+
+/**
+ * The relations on a record for a table, which can be accessed as properties
+ * of the record, e.g. `await artist.albums`.
+ */
+export type TableRelations<T extends AnyTable> =
+  T extends { relations: infer R extends TableRelationTypes }
+    ? { [Name in keyof R]: Promise<RelationResult<R[Name]>> }
+    : Record<never, never>
 
 /**
  * A row, or a record if the options include `record: true`.  Note that the

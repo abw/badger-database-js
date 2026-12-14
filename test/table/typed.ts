@@ -8,7 +8,7 @@ import { connect } from '@/src/Database'
 import { InsertResult, TableRecord } from '@/src/types'
 
 // Types generated from test/typescript/types/schema.ts
-import type { ArtistsTable, ArtistsTableRow, DemoDatabase } from '@/test/typescript/types/types'
+import type { AlbumsTable, ArtistsTable, ArtistsTableRow, DemoDatabase } from '@/test/typescript/types/types'
 import { schema } from '@/test/typescript/types/schema'
 
 const db = connect<DemoDatabase>({
@@ -25,14 +25,26 @@ const db = connect<DemoDatabase>({
             genre   TEXT
           )`
       }
+    },
+    albums: {
+      ...schema.tables.albums,
+      queries: {
+        create: `
+          CREATE TABLE albums (
+            id        INTEGER PRIMARY KEY ASC,
+            artist_id INTEGER,
+            title     TEXT,
+            year      INTEGER
+          )`
+      }
     }
   }
 })
 
 test( 'table name must be in the model',
   async () => {
-    // @ts-expect-error: 'albums' is not a table in DemoDatabase
-    await expect(db.table('albums')).rejects.toThrow('Invalid table specified: albums')
+    // @ts-expect-error: 'tracks' is not a table in DemoDatabase
+    await expect(db.table('tracks')).rejects.toThrow('Invalid table specified: tracks')
   }
 )
 
@@ -185,8 +197,47 @@ test( 'model has typed table properties',
     const row = await artists.oneRow({ id: 1 })
     expectTypeOf(row).toEqualTypeOf<ArtistsTableRow>()
     expect(row.name).toBe('Spinal Tap')
-    // @ts-expect-error: 'albums' is not a table in DemoDatabase
-    await expect(db.model.albums).rejects.toThrow('Invalid table specified: albums')
+    // @ts-expect-error: 'tracks' is not a table in DemoDatabase
+    await expect(db.model.tracks).rejects.toThrow('Invalid table specified: tracks')
+  }
+)
+
+test( 'records have typed relations',
+  async () => {
+    const albums = await db.table('albums')
+    await albums.run('create')
+    await albums.insert([
+      { artist_id: 1, title: 'This Is Spinal Tap', year: 1984 },
+      { artist_id: 1, title: 'Smell the Glove', year: 1982 },
+    ])
+
+    const artists = await db.table('artists')
+    const artist  = await artists.oneRecord({ id: 1 })
+
+    // many relation
+    const artistAlbums = await artist.albums
+    expectTypeOf(artistAlbums).toEqualTypeOf<TableRecord<AlbumsTable>[]>()
+    expect(artistAlbums).toHaveLength(2)
+    expectTypeOf(artistAlbums[0].title).toEqualTypeOf<string>()
+    expect(artistAlbums[0].title).toBe('This Is Spinal Tap')
+
+    // one relation, leading back to the artist
+    const albumArtist = await artistAlbums[0].artist
+    expectTypeOf(albumArtist).toEqualTypeOf<TableRecord<ArtistsTable>>()
+    expect(albumArtist.name).toBe('Spinal Tap')
+
+    // map relation with a value column
+    const titles = await artist.album_titles
+    expectTypeOf(titles).toEqualTypeOf<{ [key: string]: string }>()
+    expect(titles['2']).toBe('Smell the Glove')
+
+    // relation with a custom load function
+    const notes = await artistAlbums[0].liner_notes
+    expectTypeOf(notes).toEqualTypeOf<unknown>()
+    expect(notes).toBe('These go to eleven')
+
+    // @ts-expect-error: 'tracks' is not a relation
+    expect(artistAlbums[0].tracks).toBeUndefined()
   }
 )
 

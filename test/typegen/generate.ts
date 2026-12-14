@@ -5,6 +5,7 @@ import {
   defaultTableColumnsTypeNameGenerator,
   defaultTableTypeNameGenerator,
   generateDatabaseTypes,
+  generateTableRelationTypes,
   generateTableTypeNames
 } from '@/src/TypeGen'
 
@@ -130,5 +131,64 @@ test( 'generateDatabaseTypes() passes options to table type generators',
     )
     expect(types.databaseTypeName).toBe('MusicDatabase')
     expect(types.tablesTypes.artists.typeNames.table).toBe('TableArtists')
+  }
+)
+
+//--------------------------------------------------------------------------
+// generateTableRelationTypes()
+//--------------------------------------------------------------------------
+test( 'generateTableRelationTypes() for relation types',
+  () => expect(
+    generateTableRelationTypes(
+      'artists',
+      {
+        columns: 'id name',
+        relations: {
+          albums:  'id => albums.artist_id',
+          label:   'label_id -> labels.id',
+          latest:  'id ~> albums.artist_id',
+          titles:  { relation: 'id #> albums.artist_id', value: 'title' },
+        }
+      },
+      { },
+      ['artists', 'albums', 'labels']
+    )
+  ).toStrictEqual([
+    "albums: { type: 'many', table: AlbumsTable }",
+    "label: { type: 'one', table: LabelsTable }",
+    "latest: { type: 'any', table: AlbumsTable }",
+    "titles: { type: 'map', table: AlbumsTable, value: 'title' }",
+  ])
+)
+
+test( 'generateTableRelationTypes() for a table not in the schema',
+  () => expect(
+    generateTableRelationTypes(
+      'artists',
+      { columns: 'id', relations: { albums: 'id => albums.artist_id' } },
+      { },
+      ['artists']
+    )
+  ).toStrictEqual([
+    "albums: { type: 'unknown' }",
+  ])
+)
+
+test( 'generateTableRelationTypes() assumes tables exist without tableNames',
+  () => expect(
+    generateTableRelationTypes(
+      'artists',
+      { columns: 'id', relations: { albums: 'id => albums.artist_id' } },
+    )
+  ).toStrictEqual([
+    "albums: { type: 'many', table: AlbumsTable }",
+  ])
+)
+
+test( 'generateTableRelationTypes() does not modify the relation config',
+  () => {
+    const relation = { type: 'many' as const, table: 'albums', from: 'id', to: 'artist_id' }
+    generateTableRelationTypes('artists', { columns: 'id', relations: { albums: relation } })
+    expect(relation).toStrictEqual({ type: 'many', table: 'albums', from: 'id', to: 'artist_id' })
   }
 )

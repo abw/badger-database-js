@@ -276,9 +276,12 @@ rows, records and the database `model` are all typed accordingly.  The
 schema, `00_generate.ts` generates `types.ts` from it, and
 `test/table/typed.ts` uses the generated types.
 
-Relations aren't typed yet, so accessing a relation on a record (e.g.
-`album.tracks`) is a type error for a typed table.  The type generator will
-need to generate types for relations too.
+Relations are typed too.  The type generator adds the relations for each
+table to its type, e.g. `albums: { type: 'many', table: AlbumsTable }`, so
+`await artist.albums` returns an array of album records, and
+`await album.artist` returns an artist record.  Relations with a custom
+`load` function, or to tables that aren't in the schema, can't be typed and
+return `unknown`.
 
 Column types are specified with `type`, e.g. `volume:type=number`.  For
 enum-like columns, `values` generates a union type, e.g.

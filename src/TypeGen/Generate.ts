@@ -1,6 +1,7 @@
 import { snakeToStudlyPreserveCase } from '@/Utils/Case'
-import { fail, isFunction } from '@abw/badger-utils'
-import { TableSpec, TablesConfig } from '../types'
+import { fail, isFunction, isString } from '@abw/badger-utils'
+import { RelationConfig, TableSpec, TablesConfig } from '../types'
+import { relationConfig } from '../Utils/Relation'
 import { prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from './Prepare'
 import {
   ColumnsTypeNameGenerator,
@@ -61,12 +62,13 @@ export const generateTablesTypes = (
   tables: TablesConfig,
   options?: TypeGenOptions
 ): TablesTypes => {
+  const tableNames = Object.keys(tables)
   return Object.entries(tables).reduce(
     (tts, [name, spec]) => {
       if (isFunction(spec)) {
         fail(`Cannot generate types for the ${name} table which is defined as a class`)
       }
-      tts[name] = generateTableTypes(name, spec as TableSpec, options)
+      tts[name] = generateTableTypes(name, spec as TableSpec, options, tableNames)
       return tts
     },
     { } as TablesTypes
@@ -76,10 +78,12 @@ export const generateTablesTypes = (
 export const generateTableTypes = (
   tableName: string,
   tableSpec: TableSpec,
-  options: TypeGenOptions = { }
+  options: TypeGenOptions = { },
+  tableNames?: string[]
 ): TableTypes => {
   const typeNames = generateTableTypeNames(tableName, options)
-  const tableType = generateTableType(typeNames)
+  const relations = generateTableRelationTypes(tableName, tableSpec, options, tableNames)
+  const tableType = generateTableType(typeNames, relations)
   const rowType   = generateTableActionType(
     typeNames.row,
     prepareTableColumnSpecs(tableName, tableSpec)
@@ -148,9 +152,9 @@ export const generateTableActionType = (
 ].join('\n')
 
 export const generateTableType = (
-  typeNames: TableTypeNames
+  typeNames: TableTypeNames,
+  relations: string[] = [ ]
 ) => {
-  // console.log(`tableType ${name}: `, actionTypes)
   const actions = Object.entries(typeNames.actions).map(
     ([action, type]) => `  ${action}: ${type}`
   )
@@ -160,6 +164,47 @@ export const generateTableType = (
     `export type ${typeNames.table} = {`,
     ...actions,
     row,
+    ...(
+      relations.length
+        ? [ '  relations: {', ...relations.map( r => `    ${r}` ), '  }' ]
+        : [ ]
+    ),
     `}`
   ].join('\n')
 }
+
+//--------------------------------------------------------------------------
+// Relations
+//--------------------------------------------------------------------------
+/**
+ * Generate the types for the relations defined for a table, e.g.
+ * `albums: { type: 'many', table: AlbumsTable }`.  Relations with a custom
+ * `load` function, or to tables that aren't in the schema (as listed in
+ * `tableNames`), have a type of `unknown`.
+ */
+export const generateTableRelationTypes = (
+  tableName: string,
+  tableSpec: TableSpec,
+  options: TypeGenOptions = { },
+  tableNames?: string[]
+): string[] =>
+  Object.entries(tableSpec.relations || { }).map(
+    ([name, config]) => {
+      // copy the config because relationConfig() modifies it
+      const relation = relationConfig(
+        tableName, name,
+        isString(config) ? config : { ...config } as RelationConfig
+      )
+      const known = ! relation.load
+        && relation.table
+        && (! tableNames || tableNames.includes(relation.table))
+      if (! known) {
+        return `${name}: { type: 'unknown' }`
+      }
+      const table = generateTableTypeNames(relation.table, options).table
+      const value = relation.type === 'map' && relation.value
+        ? `, value: '${relation.value}'`
+        : ''
+      return `${name}: { type: '${relation.type}', table: ${table}${value} }`
+    }
+  )
