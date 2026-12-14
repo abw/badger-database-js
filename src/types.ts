@@ -96,9 +96,9 @@ export type QuerySource = string | BuilderProxy
 // export type QueryFunction = (queryable: QueryableInstance) => QuerySource
 // export type QueryableQueries = Record<string, QuerySource | QueryFunction>
 
-export type NamedQueries<Q extends QueryableInstance = QueryableInstance> = Record<string, NamedQuery<Q>>
-export type NamedQuery<Q extends QueryableInstance = QueryableInstance> = string | NamedQueryBuilder<Q>
-export type NamedQueryBuilder<Q extends QueryableInstance = QueryableInstance> = (queryable: Q) => BuilderProxy
+export type NamedQueries<Q = QueryableInstance> = Record<string, NamedQuery<Q>>
+export type NamedQuery<Q = QueryableInstance> = string | NamedQueryBuilder<Q>
+export type NamedQueryBuilder<Q = QueryableInstance> = (queryable: Q) => BuilderProxy
 export type QueryFragments = Record<string, string>
 
 

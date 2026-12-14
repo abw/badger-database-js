@@ -12,7 +12,7 @@ export class Queryable {
   engine: EngineInstance
   transact?: TransactionInstance
   database?: DatabaseInstance
-  queries: NamedQueries
+  queries: NamedQueries<this>
   fragments: QueryFragments
   build: BuilderProxy
 

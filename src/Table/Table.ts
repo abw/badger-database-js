@@ -12,7 +12,7 @@ import {
   CheckColumnsOptions, CheckedColumnsData, DatabaseInstance, DeleteOptions,
   DeleteResult, FetchOptions, InsertOptions, InsertResult, QueryOptions, QueryParams, RecordConfig, RecordConstructor, RelationsConfig,
   TableColumns, TableSpec, UpdateOptions, UpdateResult, QueryRow, TableConfig,
-  QuerySource, NamedQueries, TableInstance, AnyTable, ColumnsForMethod, InsertMethod, UpdateMethod, SelectMethod,
+  QuerySource, AnyTable, ColumnsForMethod, InsertMethod, UpdateMethod, SelectMethod,
   DeleteMethod,
   AnyData,
   TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult, RecordInstance,
@@ -58,7 +58,6 @@ export class Table<
   config: TableSpec
   table: string
   columns: TableColumns
-  queries: NamedQueries<TableInstance>
   readonly: string[]
   required: string[]
   keys: string[]
