@@ -262,6 +262,18 @@ test( 'extended select query builder',
   }
 )
 
+test( 'run with undefined params and options',
+  async () => {
+    const result = await db.run(
+      "INSERT INTO user (name, email) VALUES ('Brian Badger', 'brian@badgerpower.com')",
+      undefined,
+      { sanitizeResult: true }
+    )
+    // the options should not be lost
+    expect(result.id).toBeDefined()
+  }
+)
+
 test( 'disconnect',
   () => db.disconnect()
 )

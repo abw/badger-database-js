@@ -1,5 +1,5 @@
 import { Pool } from 'tarn'
-import { fail, hasValue, isArray, isObject, ListSource, splitList } from '@abw/badger-utils'
+import { fail, hasValue, isArray, isObject, ListSource, noValue, splitList } from '@abw/badger-utils'
 import {
   allColumns, doubleQuote, equals, whereTrue, BEGIN, COMMIT, ROLLBACK
 } from './Constants'
@@ -229,14 +229,16 @@ export abstract class Engine<Client=AnyClient> {
   }
 
   queryArgs(
-    args?: QueryArgs
+    args: QueryArgs = [ ]
   ): [QueryParams, QueryOptions] {
+    // params may be explicitly undefined, e.g. run(sql, undefined, options)
+    if (args.length > 1 && noValue(args[0])) {
+      args.shift()
+    }
     const params: QueryParams = isArray(args[0])
       ? args.shift() as QueryParams
       : [ ];
-    const options: QueryOptions = args.length
-      ? args.shift()
-      : { };
+    const options: QueryOptions = (args.length && args.shift()) || { };
     return [params, options];
   }
 

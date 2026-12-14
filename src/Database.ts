@@ -38,8 +38,8 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   ) {
     super(engine, config);
     this.config    = config = { ...defaults, ...config };
-    this.queries   = config.queries;
-    this.fragments = config.fragments;
+    this.queries   = config.queries   || { };
+    this.fragments = config.fragments || { };
     this.tables    = (config.tablesObject || new config.tablesClass(config.tables)) as Tables<D>
     this.initDatabase(config)
     addDebugMethod(this, 'database', config);

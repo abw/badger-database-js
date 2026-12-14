@@ -440,7 +440,7 @@ export type RelationConfig = Partial<
   RelationSpec & Record<RelationAlias, string>
 >
 
-export type QueryArgs = [] | [QueryParams] | [QueryOptions] | [QueryParams, QueryOptions]
+export type QueryArgs = [] | [QueryParams | undefined] | [QueryOptions] | [QueryParams | undefined, QueryOptions | undefined]
 export type QueryParams = any[]
 // TODO: lock this down
 export type QueryOptions = Record<string, any>

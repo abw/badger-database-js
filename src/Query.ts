@@ -1,6 +1,6 @@
 import Builder from './Builder'
 import { addDebugMethod, DebugConfig, missing } from './Utils'
-import { fail, isArray, isFunction, isString } from '@abw/badger-utils'
+import { fail, isArray, isFunction, isString, noValue } from '@abw/badger-utils'
 import {
   EngineInstance, QueryArgs, QueryOptions, QueryParams,
   TransactionInstance
@@ -94,14 +94,16 @@ export class Query {
   }
 
   queryArgs(
-    args?: QueryArgs
+    args: QueryArgs = [ ]
   ): [QueryParams, QueryOptions] {
+    // params may be explicitly undefined, e.g. run(sql, undefined, options)
+    if (args.length > 1 && noValue(args[0])) {
+      args.shift()
+    }
     const params: QueryParams = isArray(args[0])
       ? args.shift() as QueryParams
       : [ ];
-    const options: QueryOptions = args.length
-      ? args.shift()
-      : { };
+    const options: QueryOptions = (args.length && args.shift()) || { };
     return [
       this.allValues(params),
       this.transact
