@@ -183,7 +183,7 @@ const db = connect({
 
 Columns can also have a `type` and a list of allowed `values`.  These are
 used by the type generator to generate Typescript types for the tables
-(see `README-typescript.md`).  They aren't checked at runtime.
+(see [TypeScript](typescript)).  They aren't checked at runtime.
 
 The `type` is a Typescript type, e.g. `number`.  If you don't specify a type
 then it defaults to `string`.

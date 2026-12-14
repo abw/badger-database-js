@@ -33,7 +33,9 @@ export default defineConfig({
         text: 'Getting Started',
         items: [
           { text: 'Installation', link: '/installation' },
-          { text: 'Connect to a Database', link: '/connecting' }
+          { text: 'Connect to a Database', link: '/connecting' },
+          { text: 'TypeScript', link: '/typescript' },
+          { text: 'Version 2 Changes', link: '/v2-changes' }
         ]
       },
       {

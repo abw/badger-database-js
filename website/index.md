@@ -67,6 +67,8 @@ parameters, and so on, there have been a few minor [breaking changes](v2-changes
 If you have an existing project using version 1 of Badger Database then you
 should pay close attention to the information given on that page.
 
+See [TypeScript](typescript) for details of generating types for your database.
+
 ## Opinionated and Selfish Software
 
 ::: warning WARNING - People Who Share Their Source Code Do Not Owe You Anything!

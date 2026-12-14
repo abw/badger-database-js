@@ -32,18 +32,19 @@ towards being a full-blown ORM or query builder.
 
 ## Repository layout
 
-- `src/`: the library.  `Database.js` (with `connect()`), `Queryable.js`,
-  `Engine.js` plus `Engine/` (Sqlite, Mysql, Postgres), `Table.js`,
-  `Tables.js` (the table config provider, which is an extension point),
-  `Record.js`, `Relation/`, `Builder.js` plus `Builder/`, `Proxy/`,
-  `Query.js`, `Transaction.js` and `Utils/`.
+- `src/`: the library.  `Database.ts` (with `connect()`), `Queryable.ts`,
+  `Engine.ts` plus `Engine/` (Sqlite, Mysql, Postgres), `Table/`,
+  `Tables.ts` (the table config provider, which is an extension point),
+  `Record.ts`, `Relation/`, `Builder.ts` plus `Builder/`, `Proxy/`,
+  `Query.ts`, `Transaction.ts`, `TypeGen/` (the type generator),
+  `types.ts` and `Utils/`.
 - `test/`: vitest tests.  They import from `src/` directly.  Shared test
   helpers are in `test/library/`.
 - `website/`: documentation source.  It is built into `docs/`, which is
   committed.
 - `examples/`: runnable examples linked from the docs.
 - `hacks/`: scratch scripts.  These are not part of the library.
-- `dist/`: rollup build output.
+- `dist/`: build output (`tsc` and `vite`).
 
 ## Building and testing
 
@@ -52,10 +53,11 @@ test suite needs MySQL and Postgres running with a `test` database and a
 `test`/`test` user (`bin/create_mysql_test` and `bin/create_postgres_test`
 create them).  Sqlite runs in memory.
 
-- `pnpm build`: rollup build into `dist/`
+- `pnpm lib`: type check and build the library into `dist/`
+- `pnpm build`: `pnpm lib` plus `pnpm docs:build`
 - `pnpm test`: runs vitest with `--ui` and coverage, so it's interactive.
   For a one-off run in the terminal use
-  `pnpm vitest run --reporter=default [path]`.  `vitest.config.js` sets
+  `pnpm vitest run --reporter=default [path]`.  `vite.config.js` sets
   the reporter to `html` (written to `tmp/test/`), so without
   `--reporter=default` you won't see any results in the terminal.
 - `pnpm docs:dev` / `pnpm docs:build`: VitePress dev server / build into `docs/`

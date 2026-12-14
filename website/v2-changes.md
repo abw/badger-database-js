@@ -1,6 +1,25 @@
-# Version 2 Breaking Changes
+# Version 2 Changes
 
-There are a few minor changes between versions 1 and 2.
+Version 2 has been ported from Javascript to TypeScript.  There are a few
+minor breaking changes between versions 1 and 2, described below.
+
+## TypeScript
+
+The module now includes TypeScript type declarations.  You can continue to
+use it from Javascript exactly as before.
+
+If you're using TypeScript then you can generate types from your database
+schema so that table names, table method parameters, rows and records are
+type checked.  See [TypeScript](typescript) for details.
+
+## ESM Only
+
+Version 1 included both CommonJS and ES module builds.  Version 2 is only
+available as an ES module.  Use `import` to load it.
+
+```js
+import { connect } from '@abw/badger-database'
+```
 
 ## connect()
 
