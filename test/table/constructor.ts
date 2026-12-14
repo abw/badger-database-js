@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { connect } from '../../src/Database'
-import Table from '../../src/Table'
+import Table from '../../src/Table/Table'
 
 const db = connect({ database: 'sqlite:memory' })
 

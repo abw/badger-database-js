@@ -6,10 +6,11 @@ import { BuilderProxy } from './Proxy'
 import Query from './Query'
 import Queryable from './Queryable'
 import RecordClass from './Record'
-import Table from './Table'
+import Table from './Table/Table'
 import Tables from './Tables'
 import Transaction from './Transaction'
 import { DebugConfig } from './Utils'
+// import { SELECT_METHOD, INSERT_METHOD, UPDATE_METHOD, DELETE_METHOD, ROW_METHOD } from './Constants'
 
 // TODO: add in tables, queries, etc.
 export type ConnectConfig = QueryableConfig & {
@@ -156,6 +157,47 @@ export type TableColumnFragmentKeyValue = `${TableColumnFragmentValuableKey}=${s
 export type TableColumnFragment = TableColumnFragmentKey | TableColumnFragmentKeyValue
 export type TableColumnFragments = TableColumnFragment[]
 
+export type TablesKey    = 'tables'
+export type SelectMethod = 'select'
+export type InsertMethod = 'insert'
+export type UpdateMethod = 'update'
+export type DeleteMethod = 'delete'
+export type RowMethod    = 'row'
+
+/**
+ * The basic actions (methods) on a table.
+ */
+export type TableActions = SelectMethod | InsertMethod | UpdateMethod | DeleteMethod
+export type TableMethod = TableActions | RowMethod
+
+export type AnyData = Record<string, any>
+export type RowData = QueryRow
+export type AnyTable = Record<TableMethod, AnyData>
+export type AnyDatabase = {
+  // More to go here
+  tables: Record<string, AnyTable>
+}
+export type TableFromDatabase<
+  Model extends AnyDatabase,
+  TableName extends keyof Model['tables']
+> =
+  Model['tables'][TableName]
+
+export type ColumnsForMethod<
+  Table extends AnyTable,
+  Method extends TableMethod
+> =
+  Table[Method]
+
+export type ColumnsForTableMethod<
+  Model extends AnyDatabase,
+  TableName extends keyof Model['tables'],
+  Method extends TableMethod
+> =
+  Model['tables'][TableName][Method]
+
+
+
 export type FetchOptions = {
   columns?: string | string[]
   orderBy?: string
@@ -244,8 +286,8 @@ export type DatabaseInstance = InstanceType<typeof Database>
 export type EngineInstance = InstanceType<typeof Engine>
 export type BuilderInstance = InstanceType<typeof Builder>
 export type QueryInstance = InstanceType<typeof Query>
-export type TablesInstance = InstanceType<typeof Tables>
-export type TableInstance = InstanceType<typeof Table>
+export type TablesInstance<D extends AnyDatabase = AnyDatabase> = InstanceType<typeof Tables<D>>
+// export type TableInstance = InstanceType<typeof Table>
 export type RecordInstance = InstanceType<typeof RecordClass>
 export type TransactionInstance = InstanceType<typeof Transaction>
 export type Stringable = string | number | boolean

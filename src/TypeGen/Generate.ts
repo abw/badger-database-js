@@ -2,7 +2,8 @@ import { snakeToStudlyPreserveCase } from '@/Utils/Case'
 import { DatabaseSpec, TableSpec, TablesSpec } from '../types'
 import { prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from './Prepare'
 import {
-  ActionTypeNameGenerator, DatabaseTypes, TableActionsColumnSpecs,
+  ColumnsTypeNameGenerator,
+  DatabaseTypes, MethodTypeNameGenerator, TableActionsColumnSpecs,
   TableActionTypes, TableColumnSpecs, TablesTypes, TableTypeNames, TableTypes, TypeGenOptions,
   TypeNameGenerator
 } from './types'
@@ -13,11 +14,18 @@ export const defaultDatabaseTypeNameGenerator: TypeNameGenerator = name =>
 export const defaultTableTypeNameGenerator: TypeNameGenerator = name =>
   `${snakeToStudlyPreserveCase(name)}Table`
 
-export const defaultTableActionTypeNameGenerator: ActionTypeNameGenerator = (
+export const defaultTableMethodTypeNameGenerator: MethodTypeNameGenerator = (
   prefix: string,
-  action: string
+  method: string,
+  suffix: string = ''
 ) =>
-  `${prefix}${snakeToStudlyPreserveCase(action)}Columns`
+  `${prefix}${snakeToStudlyPreserveCase(method)}${suffix}`
+
+export const defaultTableColumnsTypeNameGenerator: ColumnsTypeNameGenerator = (
+  prefix: string,
+  action: string,
+) =>
+  defaultTableMethodTypeNameGenerator(prefix, action, 'Columns')
 
 //--------------------------------------------------------------------------
 // Database
@@ -88,17 +96,18 @@ export const generateTableTypeNames = (
 ): TableTypeNames => {
   const {
     tableTypeNameGenerator = defaultTableTypeNameGenerator,
-    tableActionTypeNameGenerator = defaultTableActionTypeNameGenerator
+    tableMethodTypeNameGenerator = defaultTableMethodTypeNameGenerator,
+    tableColumnsTypeNameGenerator = defaultTableColumnsTypeNameGenerator
   } = options
   const tableType = tableTypeNameGenerator(table)
   return {
     table:  tableType,
-    row:    tableActionTypeNameGenerator(tableType, 'row'),
+    row:    tableMethodTypeNameGenerator(tableType, 'row'),
     actions: {
-      insert: tableActionTypeNameGenerator(tableType, 'insert'),
-      update: tableActionTypeNameGenerator(tableType, 'update'),
-      select: tableActionTypeNameGenerator(tableType, 'select'),
-      delete: tableActionTypeNameGenerator(tableType, 'delete'),
+      insert: tableColumnsTypeNameGenerator(tableType, 'insert'),
+      update: tableColumnsTypeNameGenerator(tableType, 'update'),
+      select: tableColumnsTypeNameGenerator(tableType, 'select'),
+      delete: tableColumnsTypeNameGenerator(tableType, 'delete'),
     }
   }
 }

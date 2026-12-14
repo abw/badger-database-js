@@ -47,7 +47,7 @@ export default defineConfig({
   },
   test: {
     include: ['test/**/*.[jt]s'],
-    exclude: ['test/library/*.[jt]s'],
+    exclude: ['test/library/*.[jt]s', 'test/typescript/types/*.[jt]s'],
     reporters: ['html'],
     fileParallelism: false,
     outputFile: './tmp/test/index.html',

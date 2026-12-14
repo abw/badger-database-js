@@ -40,7 +40,7 @@ Badger Database takes a much more pragmatic view of a what a useful database
 abstraction tool should be.  That is, to provide the best bits of query
 builders and ORMs, but also to make it easier to write and execute raw SQL
 queries for the many times when that's the best thing to do.  It also proves
-lots of "short cuts" that make like easier.  Alas, some of these go against
+lots of "short cuts" that make life easier.  Alas, some of these go against
 the fundamental nature of statically scoped type safety.
 
 ## The Solution
@@ -77,10 +77,10 @@ const db = connect({
 });
 ```
 
-The solution that I've come up with is to use the same code that converts
+The solution that I've come up with is to use the same code that parses
 the above database schema specification.  It turns it into an expanded version
-which tells us about every table, every column in the table, including information
-about which ones are read-only, required, etc.
+which tells us about every table and every column in every table, including information
+about which columns are read-only, required, etc.
 
 We can use that to pre-generate a set of types for each of the main actions
 (`select`, `insert`, `update` and `delete`) that we can perform on each table
@@ -286,6 +286,13 @@ await typegen(
   }
 )
 ```
+
+We also need to be able to specify TS types along with table column definitions.
+String and numbers are generally easy.
+Things like Enums should be expandable to aggregate types, e.g. a `status`
+column could have a type defined as `'pending' | 'active' | 'expired'`.
+I haven't given any though to what we do with date and timestamps.  Probably
+nothing as they're still output as strings.  JSON columns could be fun.
 
 ### Not Great, but Maybe Good Enough
 

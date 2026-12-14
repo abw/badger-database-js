@@ -1,14 +1,25 @@
-import RecordClass from './Record.js'
-import Queryable from './Queryable'
-import recordProxy from './Proxy/Record.js'
-import { databaseBuilder } from './Builders'
+import RecordClass from '../Record.js'
+import Queryable from '../Queryable.js'
+import recordProxy from '../Proxy/Record.js'
+import { databaseBuilder } from '../Builders.js'
 import { fail, firstValue, isArray, noValue, splitList } from '@abw/badger-utils'
+import { SelectColumn } from '../Builder/Select.js'
 import {
   isQuery, addDebugMethod, aliasMethods, prepareColumns, prepareKeys,
   throwColumnValidationError, unexpectedRowCount
-} from './Utils'
-import { CheckColumnsOptions, CheckedColumnsData, DatabaseInstance, DeleteOptions, DeleteResult, FetchOptions, InsertOptions, InsertResult, BuilderInstance, QueryOptions, QueryParams, RecordConfig, RecordConstructor, RelationsConfig, TableColumns, TableSpec, UpdateOptions, UpdateResult, QueryRow, TableConfig, NamedQuery, QuerySource, NamedQueries, TableInstance } from './types'
-import { SelectColumn } from './Builder/Select'
+} from '../Utils/index.js'
+import {
+  CheckColumnsOptions, CheckedColumnsData, DatabaseInstance, DeleteOptions,
+  DeleteResult, FetchOptions, InsertOptions, InsertResult, BuilderInstance,
+  QueryOptions, QueryParams, RecordConfig, RecordConstructor, RelationsConfig,
+  TableColumns, TableSpec, UpdateOptions, UpdateResult, QueryRow, TableConfig,
+  NamedQuery, QuerySource, NamedQueries, TableInstance, AnyTable, ColumnsForTableMethod,
+  ColumnsForMethod, TableMethod,
+  InsertMethod, UpdateMethod, SelectMethod,
+  DeleteMethod,
+  AnyData,
+  RowMethod
+} from '../types.js'
 
 const methodAliases = {
   insertRow:     "insertOneRow",
@@ -26,14 +37,26 @@ const methodAliases = {
 //  TODO?: string
 //}
 
-type SelectData = Record<string, any>
-type InsertData = Record<string, any>
-type UpdateData = Record<string, any>
-type AnyData = InsertData
+/*
+type AnyData    = Record<string, any>
+type ColumnsForMethod<T, SelectMethod> = AnyData
+type InsertData = AnyData
+type UpdateData = AnyData
 type RowData = QueryRow
 
-export class Table extends Queryable {
+export type AnyTable = {
+  insert: AnyData
+  update: AnyData
+  select: AnyData
+  delete: AnyData
+  row:    AnyData
+}
+*/
 
+
+export class Table<
+  T extends AnyTable = AnyTable,
+> extends Queryable {
   config: TableSpec
   table: string
   columns: TableColumns
@@ -52,11 +75,10 @@ export class Table extends Queryable {
   // insertRecords: "insertAllRecords",   // TODO
 
   update!: (
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) => Promise<UpdateResult>
-
 
   constructor(
     database: DatabaseInstance,
@@ -100,7 +122,7 @@ export class Table extends Queryable {
   // Basic queries - insert
   //-----------------------------------------------------------------------------
   async insert(
-    data: InsertData | InsertData[], // TODO: generic
+    data: ColumnsForMethod<T, 'insert'>  | Array<ColumnsForMethod<T, 'insert'>>,
     options?: InsertOptions
   ) {
     return isArray(data)
@@ -109,7 +131,7 @@ export class Table extends Queryable {
   }
 
   async prepareInsert(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
   ) {
     const [cols, vals] = await this.validateInsert(data, options);
@@ -127,14 +149,14 @@ export class Table extends Queryable {
   }
 
   async validateInsert(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options: InsertOptions = { }
   ) {
     return this.checkWritableColumns(data, options);
   }
 
   async insertOne(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
   ) {
     const insert = await this
@@ -146,7 +168,7 @@ export class Table extends Queryable {
   }
 
   async insertAll(
-    data: InsertData[],
+    data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
   ) {
     this.debugData("insertAll()", { data, options });
@@ -158,7 +180,7 @@ export class Table extends Queryable {
   }
 
   async insertOneRow(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
   ) {
     this.debugData("insertOneRow()", { data, options });
@@ -166,7 +188,7 @@ export class Table extends Queryable {
   }
 
   async insertAllRows(
-    data: InsertData[],
+    data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
   ) {
     this.debugData("insertAllRows()", { data, options });
@@ -174,7 +196,7 @@ export class Table extends Queryable {
   }
 
   async insertOneRecord(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
   ) {
     this.debugData("insertOneRecord()", { data, options });
@@ -182,7 +204,7 @@ export class Table extends Queryable {
   }
 
   async insertAllRecords(
-    data: InsertData[],
+    data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
   ) {
     this.debugData("insertAllRecords()", { data, options });
@@ -190,7 +212,7 @@ export class Table extends Queryable {
   }
 
   async inserted(
-    input: InsertData,
+    input: ColumnsForMethod<T, InsertMethod>,
     output: InsertResult,
     options: InsertOptions = { }
   ) {
@@ -200,7 +222,7 @@ export class Table extends Queryable {
   }
 
   async insertReload(
-    input: InsertData,
+    input: ColumnsForMethod<T, InsertMethod>,
     output: InsertResult,
     options: InsertOptions = { }
   ) {
@@ -222,8 +244,8 @@ export class Table extends Queryable {
   // update
   //-----------------------------------------------------------------------------
   async prepareUpdate(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     const [update, criteria] = await this.validateUpdate(set, where, options);
@@ -238,8 +260,8 @@ export class Table extends Queryable {
   }
 
   async validateUpdate(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     const [ , , update] = this.checkUpdatableColumns(set, options);
@@ -248,8 +270,8 @@ export class Table extends Queryable {
   }
 
   async updateOne(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     this.debugData("updateOne()", { set, where, options });
@@ -262,8 +284,8 @@ export class Table extends Queryable {
   }
 
   async updateAny(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options: UpdateOptions = { }
   ) {
     this.debugData("updateAny()", { set, where, options });
@@ -284,8 +306,8 @@ export class Table extends Queryable {
   }
 
   async updateAll(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options: UpdateOptions = { }
   ): Promise<UpdateResult> {
     this.debugData("updateAllRows()", { set, where, options });
@@ -298,8 +320,8 @@ export class Table extends Queryable {
   }
 
   async updateOneRow(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     this.debugData("updateOneRow()", { set, where, options });
@@ -307,8 +329,8 @@ export class Table extends Queryable {
   }
 
   async updateAnyRow(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     this.debugData("updateAnyRow()", { set, where, options });
@@ -316,8 +338,8 @@ export class Table extends Queryable {
   }
 
   async updated(
-    set: UpdateData,
-    where: SelectData | undefined,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where: ColumnsForMethod<T, SelectMethod> | undefined,
     result: UpdateResult,
     options: UpdateOptions = { }
   ) {
@@ -327,8 +349,8 @@ export class Table extends Queryable {
   }
 
   async updateReload(
-    set: UpdateData,
-    where?: SelectData,
+    set: ColumnsForMethod<T, UpdateMethod>,
+    where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
   ) {
     // For update queries things are a little more complicated.  In the
@@ -346,7 +368,7 @@ export class Table extends Queryable {
   // delete
   //-----------------------------------------------------------------------------
   async delete(
-    where?: SelectData,
+    where?: ColumnsForMethod<T, DeleteMethod>,
     options?: DeleteOptions
   ) {
     this.debugData("delete()", { where });
@@ -363,7 +385,7 @@ export class Table extends Queryable {
   }
 
   async validateDelete(
-    where: SelectData,
+    where: ColumnsForMethod<T, DeleteMethod>,
     options: DeleteOptions
   ) {
     const [ , , criteria] = this.checkWhereColumns(where, options);
@@ -371,7 +393,7 @@ export class Table extends Queryable {
   }
 
   async deleted(
-    _where: SelectData,
+    _where: ColumnsForMethod<T, DeleteMethod>,
     result: DeleteResult,
     _options?: DeleteOptions
   ) {
@@ -382,7 +404,7 @@ export class Table extends Queryable {
   // fetch - using where data
   //-----------------------------------------------------------------------------
   prepareFetch(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options: FetchOptions = { }
   ) {
     const table = this.table;
@@ -399,7 +421,7 @@ export class Table extends Queryable {
   }
 
   async fetchOne(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchOne()", { where, options });
@@ -408,7 +430,7 @@ export class Table extends Queryable {
   }
 
   async fetchAny(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchAny()", { where, options });
@@ -419,7 +441,7 @@ export class Table extends Queryable {
   }
 
   async fetchAll(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchAllRows()", { where, options });
@@ -428,7 +450,7 @@ export class Table extends Queryable {
   }
 
   async fetchOneRecord(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchOneRecord()", { where, options });
@@ -436,7 +458,7 @@ export class Table extends Queryable {
   }
 
   async fetchAnyRecord(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchAnyRecord()", { where, options });
@@ -444,7 +466,7 @@ export class Table extends Queryable {
   }
 
   async fetchAllRecords(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
   ) {
     this.debugData("fetchAllRecords()", { where, options });
@@ -457,7 +479,7 @@ export class Table extends Queryable {
   // to the select method, otherwise to the fetch method.
   //-----------------------------------------------------------------------------
   async oneRow(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams, QueryOptions?] | [FetchOptions?]
   ) {
     this.debugData("oneRow()", { query, args });
@@ -467,7 +489,7 @@ export class Table extends Queryable {
   }
 
   async anyRow(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
   ) {
     this.debugData("anyRow()", { query, ...args });
@@ -477,7 +499,7 @@ export class Table extends Queryable {
   }
 
   async allRows(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
   ) {
     this.debugData("allRows()", { query, ...args });
@@ -487,7 +509,7 @@ export class Table extends Queryable {
   }
 
   async oneRecord(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
   ) {
     this.debugData("oneRecord()", { query, args });
@@ -497,7 +519,7 @@ export class Table extends Queryable {
   }
 
   async anyRecord(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
   ) {
     this.debugData("anyRecord()", { query, args });
@@ -507,7 +529,7 @@ export class Table extends Queryable {
   }
 
   async allRecords(
-    query?: SelectData | QuerySource,
+    query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
   ) {
     this.debugData("allRecords()", { query, args });
@@ -528,24 +550,23 @@ export class Table extends Queryable {
   async loadedOne(
     row: QueryRow,
     options?: FetchOptions
-  ) {
+  ): Promise<ColumnsForMethod<T, RowMethod>> {
     return this.loaded(row, options);
   }
 
   async loadedAny(
     row?: QueryRow,
     options?: FetchOptions
-  ) {
+  ): Promise<ColumnsForMethod<T, RowMethod> | undefined>{
     return row
       ? this.loaded(row, options)
       : undefined;
   }
 
-  // @NOT-ts-expect-error: loadedAll is not defined as async in base class - WHY?
   async loadedAll(
     rows: QueryRow[],
     options?: FetchOptions
-  ) {
+  ): Promise< Array<ColumnsForMethod<T, RowMethod>>> {
     // Hmmm... why did I do this?
     return Promise.all(
       rows.map( row => this.loaded(row, options) )
@@ -609,7 +630,7 @@ export class Table extends Queryable {
   }
 
   checkWritableColumns(
-    data: InsertData,
+    data: ColumnsForMethod<T, InsertMethod>,
     options: InsertOptions
   ) {
     return this.checkColumns(
@@ -619,7 +640,7 @@ export class Table extends Queryable {
   }
 
   checkUpdatableColumns(
-    data: UpdateData,
+    data: ColumnsForMethod<T, UpdateMethod>,
     options: UpdateOptions = { }
   ) {
     return this.checkColumns(
@@ -629,14 +650,14 @@ export class Table extends Queryable {
   }
 
   checkWhereColumns(
-    where: SelectData,
+    where: ColumnsForMethod<T, SelectMethod>,
     options: CheckColumnsOptions
   ) {
     return this.checkColumns(where, options)
   }
 
   checkRequiredColumns(
-    data: InsertData
+    data: ColumnsForMethod<T, InsertMethod>
   ) {
     const table = this.table;
     this.required.forEach(

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import Record from '../../src/Record.js'
-import Table from '../../src/Table.js'
+import Table from '../../src/Table/Table.js'
 import { connect } from '../../src/Database.js'
 import { databaseConfig } from './database.js'
 import { setDebug } from '../../src/Utils/Debug.js'

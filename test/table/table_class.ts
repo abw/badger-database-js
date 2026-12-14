@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import Table from '../../src/Table'
+import Table from '../../src/Table/Table'
 import { connect } from '../../src/Database'
 import { ConnectConfig, DatabaseInstance } from '@/src/types'
 

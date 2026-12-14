@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import Table from '../../src/Table.js'
+import Table from '../../src/Table/Table.js'
 import { connect } from '../../src/Database.js'
 import { pass } from '../library/expect.js'
 

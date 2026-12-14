@@ -1,3 +1,4 @@
+import { TableActions } from '../types'
 /*
  * Generated types for a database specification
  */
@@ -31,10 +32,10 @@ export type TableTypeNames = {
   actions: TableActionTypeNames
 }
 
-/**
- * The basic actions on a table.
- */
-export type TableActions = 'select' | 'insert' | 'update' | 'delete'
+// /**
+//  * The basic actions on a table.
+//  */
+// export type TableActions = 'select' | 'insert' | 'update' | 'delete'
 
 /**
  * Record mapping {@link TableActions} (e.g. `select`, `insert`, etc.) to the
@@ -81,18 +82,21 @@ export type TablesActionsColumnSpecs = Record<string, TableActionsColumnSpecs>
  */
 export type TypeNameGenerator = (name: string) => string
 
+export type MethodTypeNameGenerator = (prefix: string, action: string, suffix?: string) => string
+
 /**
  * Type for a utility function to generate a type name for an action on a table.
  */
-export type ActionTypeNameGenerator = (prefix: string, action: string) => string
+export type ColumnsTypeNameGenerator = (prefix: string, action: string) => string
 
 /**
  * Options that can be passed to various type generating functions.
  */
 export type TypeGenOptions = {
-  databaseTypeNameGenerator?: TypeNameGenerator,
-  tableTypeNameGenerator?: TypeNameGenerator,
-  tableActionTypeNameGenerator?: ActionTypeNameGenerator
+  databaseTypeNameGenerator?: TypeNameGenerator
+  tableTypeNameGenerator?: TypeNameGenerator
+  tableMethodTypeNameGenerator?: MethodTypeNameGenerator
+  tableColumnsTypeNameGenerator?: ColumnsTypeNameGenerator
 }
 
 

@@ -1,5 +1,5 @@
 import Queryable from './Queryable'
-import Table, { TableConfig } from './Table.js'
+import Table from './Table/index.js'
 import Tables from './Tables.js'
 import Transaction from './Transaction'
 import proxymise from 'proxymise';
@@ -8,18 +8,19 @@ import { engine } from './Engines'
 import { addDebugMethod } from './Utils'
 import { databaseBuilder } from './Builders'
 import { fail } from '@abw/badger-utils'
-import { BuilderInstance, ConnectConfig, EngineInstance, TableInstance, TablesInstance } from './types'
+import { AnyDatabase, BuilderInstance, ConnectConfig, EngineInstance, TableInstance, TablesInstance, TablesKey } from './types'
 import { AnyClient } from './Engine'
 import { BuilderProxy } from './Proxy'
+import { TableConfig } from './types.js'
 import { SelectColumn } from './Builder/Select'
 
 const defaults: ConnectConfig = {
   tablesClass: Tables
 };
 
-export class Database extends Queryable {
+export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   config: ConnectConfig
-  tables: TablesInstance
+  tables: TablesInstance<D>
   // build: BuilderProxy
   state: {
     table: Record<string, TableInstance>
@@ -33,7 +34,7 @@ export class Database extends Queryable {
     this.config    = config = { ...defaults, ...config };
     this.queries   = config.queries;
     this.fragments = config.fragments;
-    this.tables    = config.tablesObject || new config.tablesClass(config.tables);
+    this.tables    = (config.tablesObject || new config.tablesClass(config.tables)) as Tables<D>
     this.initDatabase(config)
     addDebugMethod(this, 'database', config);
   }
@@ -64,15 +65,17 @@ export class Database extends Queryable {
   //-----------------------------------------------------------------------------
   // Tables
   //-----------------------------------------------------------------------------
-  async table(name: string, options={}) {
+  // async table(name: keyof D[TablesKey], options: Partial<TableConfig> = { }) {
+  async table(name: string, options: Partial<TableConfig> = { }) {
     return this.state.table[name]
       ||= await this.initTable(name, options);
   }
-  async hasTable(name: string) {
+  async hasTable(name: keyof D[TablesKey]) {
     return await this.tables.table(name);
   }
-  async initTable(name: string, options: TableConfig): Promise<TableInstance> {
-    const schema   = await this.hasTable(name) || fail(`Invalid table specified: ${name}`);
+  // Name extends keyof D[TablesKey]>(name: Name) {
+  async initTable(name: keyof D[TablesKey], options: Partial<TableConfig>): Promise<TableInstance> {
+    const schema   = await this.hasTable(name) || fail(`Invalid table specified: ${String(name)}`);
     const tclass   = schema.tableClass   || Table;
     const topts    = schema.tableOptions || { };
     const transact = this.transact;
