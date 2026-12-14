@@ -18,7 +18,8 @@ import {
   InsertMethod, UpdateMethod, SelectMethod,
   DeleteMethod,
   AnyData,
-  RowMethod
+  RowMethod,
+  TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult
 } from '../types.js'
 
 const methodAliases = {
@@ -68,17 +69,16 @@ export class Table<
   recordClass: RecordConstructor
   recordConfig: RecordConfig
   relations: RelationsConfig
-  // aliased methods
-  // insertRow:     "insertOneRow",       // TODO
-  // insertRows:    "insertAllRows",      // TODO
-  // insertRecord:  "insertOneRecord",    // TODO
-  // insertRecords: "insertAllRecords",   // TODO
-
-  update!: (
-    set: ColumnsForMethod<T, UpdateMethod>,
-    where?: ColumnsForMethod<T, SelectMethod>,
-    options?: UpdateOptions
-  ) => Promise<UpdateResult>
+  // aliased methods, see methodAliases above
+  declare insertRow:     this['insertOneRow']
+  declare insertRows:    this['insertAllRows']
+  declare insertRecord:  this['insertOneRecord']
+  declare insertRecords: this['insertAllRecords']
+  declare update:        this['updateAll']
+  declare updateRow:     this['updateOneRow']
+  declare fetch:         this['fetchAll']
+  declare fetchRecord:   this['fetchOneRecord']
+  declare fetchRecords:  this['fetchAllRecords']
 
   constructor(
     database: DatabaseInstance,
@@ -121,14 +121,14 @@ export class Table<
   //-----------------------------------------------------------------------------
   // Basic queries - insert
   //-----------------------------------------------------------------------------
-  insert(
+  insert<O extends InsertOptions = {}>(
     data: ColumnsForMethod<T, InsertMethod>,
-    options?: InsertOptions
-  ): Promise<InsertResult>
-  insert(
+    options?: O
+  ): Promise<InsertOneResult<T, O>>
+  insert<O extends InsertOptions = {}>(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
-    options?: InsertOptions
-  ): Promise<InsertResult[]>
+    options?: O
+  ): Promise<InsertOneResult<T, O>[]>
   async insert(
     data: ColumnsForMethod<T, InsertMethod> | Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
@@ -163,24 +163,24 @@ export class Table<
     return this.checkWritableColumns(data, options);
   }
 
-  async insertOne(
+  async insertOne<O extends InsertOptions = {}>(
     data: ColumnsForMethod<T, InsertMethod>,
-    options?: InsertOptions
-  ) {
+    options?: O
+  ): Promise<InsertOneResult<T, O>> {
     const insert = await this
       .prepareInsert(data, options)
       .then(
         query => query.run(undefined, { keys: this.keys })
       )
-    return this.inserted(data, insert, options);
+    return await this.inserted(data, insert, options) as InsertOneResult<T, O>;
   }
 
-  async insertAll(
+  async insertAll<O extends InsertOptions = {}>(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
-    options?: InsertOptions
-  ) {
+    options?: O
+  ): Promise<InsertOneResult<T, O>[]> {
     this.debugData("insertAll()", { data, options });
-    let rows = [ ];
+    let rows: InsertOneResult<T, O>[] = [ ];
     for (const row of data) {
       rows.push(await this.insertOne(row, options));
     }
@@ -190,7 +190,7 @@ export class Table<
   async insertOneRow(
     data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
-  ) {
+  ): Promise<TableRow<T>> {
     this.debugData("insertOneRow()", { data, options });
     return this.insertOne(data, this.withReloadOption(options))
   }
@@ -198,7 +198,7 @@ export class Table<
   async insertAllRows(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
-  ) {
+  ): Promise<TableRow<T>[]> {
     this.debugData("insertAllRows()", { data, options });
     return this.insertAll(data, this.withReloadOption(options))
   }
@@ -206,7 +206,7 @@ export class Table<
   async insertOneRecord(
     data: ColumnsForMethod<T, InsertMethod>,
     options?: InsertOptions
-  ) {
+  ): Promise<TableRecord<T>> {
     this.debugData("insertOneRecord()", { data, options });
     return this.insertOne(data, this.withRecordOption(options))
   }
@@ -214,7 +214,7 @@ export class Table<
   async insertAllRecords(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
-  ) {
+  ): Promise<TableRecord<T>[]> {
     this.debugData("insertAllRecords()", { data, options });
     return this.insertAll(data, this.withRecordOption(options))
   }
@@ -277,25 +277,25 @@ export class Table<
     return [update, criteria]
   }
 
-  async updateOne(
+  async updateOne<O extends UpdateOptions = {}>(
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
-    options?: UpdateOptions
-  ) {
+    options?: O
+  ): Promise<UpdateOneResult<T, O>> {
     this.debugData("updateOne()", { set, where, options });
     const update = await this
       .prepareUpdate(set, where, options)
       .then( query => query.run() );
     return update.changes === 1
-      ? this.updated(set, where, update, options)
+      ? await this.updated(set, where, update, options) as UpdateOneResult<T, O>
       : unexpectedRowCount(update.changes, 'updated');
   }
 
-  async updateAny(
+  async updateAny<O extends UpdateOptions = {}>(
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
-    options: UpdateOptions = { }
-  ) {
+    options: O = { } as O
+  ): Promise<UpdateOneResult<T, O> | (O extends { reload: true } ? undefined : never)> {
     this.debugData("updateAny()", { set, where, options });
     const update = await this
       .prepareUpdate(set, where, options)
@@ -304,12 +304,12 @@ export class Table<
       return unexpectedRowCount(update.changes, 'updated');
     }
     else if (update.changes === 1) {
-      return this.updated(set, where, update, options)
+      return await this.updated(set, where, update, options) as UpdateOneResult<T, O>
     }
     else {
       return options.reload
         ? undefined
-        : update;
+        : update as UpdateOneResult<T, O>;
     }
   }
 
@@ -331,7 +331,7 @@ export class Table<
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
-  ) {
+  ): Promise<TableRow<T>> {
     this.debugData("updateOneRow()", { set, where, options });
     return this.updateOne(set, where, this.withReloadOption(options))
   }
@@ -340,7 +340,7 @@ export class Table<
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
     options?: UpdateOptions
-  ) {
+  ): Promise<TableRow<T> | undefined> {
     this.debugData("updateAnyRow()", { set, where, options });
     return this.updateAny(set, where, this.withReloadOption(options))
   }
@@ -378,7 +378,7 @@ export class Table<
   async delete(
     where?: ColumnsForMethod<T, DeleteMethod>,
     options?: DeleteOptions
-  ) {
+  ): Promise<DeleteResult> {
     this.debugData("delete()", { where });
     const criteria = await this.validateDelete(where, options)
     const query = this
@@ -428,19 +428,19 @@ export class Table<
     return query
   }
 
-  async fetchOne(
+  async fetchOne<O extends FetchOptions = {}>(
     where: ColumnsForMethod<T, SelectMethod>,
-    options?: FetchOptions
-  ) {
+    options?: O
+  ): Promise<FetchResult<T, O>> {
     this.debugData("fetchOne()", { where, options });
     const row = await this.prepareFetch(where, options).one();
     return await this.loadedOne(row, options);
   }
 
-  async fetchAny(
+  async fetchAny<O extends FetchOptions = {}>(
     where: ColumnsForMethod<T, SelectMethod>,
-    options?: FetchOptions
-  ) {
+    options?: O
+  ): Promise<FetchResult<T, O> | undefined> {
     this.debugData("fetchAny()", { where, options });
     const row = await this.prepareFetch(where, options).any();
     return row
@@ -448,10 +448,10 @@ export class Table<
       : undefined;
   }
 
-  async fetchAll(
+  async fetchAll<O extends FetchOptions = {}>(
     where: ColumnsForMethod<T, SelectMethod>,
-    options?: FetchOptions
-  ) {
+    options?: O
+  ): Promise<FetchResult<T, O>[]> {
     this.debugData("fetchAllRows()", { where, options });
     const rows = await this.prepareFetch(where, options).all();
     return await this.loadedAll(rows, options);
@@ -460,7 +460,7 @@ export class Table<
   async fetchOneRecord(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
-  ) {
+  ): Promise<TableRecord<T>> {
     this.debugData("fetchOneRecord()", { where, options });
     return this.fetchOne(where, this.withRecordOption(options));
   }
@@ -468,7 +468,7 @@ export class Table<
   async fetchAnyRecord(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
-  ) {
+  ): Promise<TableRecord<T> | undefined> {
     this.debugData("fetchAnyRecord()", { where, options });
     return this.fetchAny(where, this.withRecordOption(options));
   }
@@ -476,7 +476,7 @@ export class Table<
   async fetchAllRecords(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: FetchOptions
-  ) {
+  ): Promise<TableRecord<T>[]> {
     this.debugData("fetchAllRecords()", { where, options });
     return this.fetchAll(where, this.withRecordOption(options));
   }
@@ -486,9 +486,18 @@ export class Table<
   // first arguments.  If it's a query (string or builder) then it's forwarded
   // to the select method, otherwise to the fetch method.
   //-----------------------------------------------------------------------------
+  oneRow(
+    where?: ColumnsForMethod<T, SelectMethod>,
+    options?: FetchOptions
+  ): Promise<TableRow<T>>
+  oneRow(
+    query: QuerySource,
+    params?: QueryParams,
+    options?: QueryOptions
+  ): Promise<QueryRow>
   async oneRow(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
-    ...args: [QueryParams, QueryOptions?] | [FetchOptions?]
+    ...args: [QueryParams?, QueryOptions?] | [FetchOptions?]
   ) {
     this.debugData("oneRow()", { query, args });
     return isQuery(query)
@@ -496,6 +505,15 @@ export class Table<
       : this.fetchOne(query, ...args as [FetchOptions])
   }
 
+  anyRow(
+    where?: ColumnsForMethod<T, SelectMethod>,
+    options?: FetchOptions
+  ): Promise<TableRow<T> | undefined>
+  anyRow(
+    query: QuerySource,
+    params?: QueryParams,
+    options?: QueryOptions
+  ): Promise<QueryRow | undefined>
   async anyRow(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
@@ -506,6 +524,15 @@ export class Table<
       : this.fetchAny(query, ...args as [FetchOptions])
   }
 
+  allRows(
+    where?: ColumnsForMethod<T, SelectMethod>,
+    options?: FetchOptions
+  ): Promise<TableRow<T>[]>
+  allRows(
+    query: QuerySource,
+    params?: QueryParams,
+    options?: QueryOptions
+  ): Promise<QueryRow[]>
   async allRows(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
@@ -519,74 +546,74 @@ export class Table<
   async oneRecord(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
-  ) {
+  ): Promise<TableRecord<T>> {
     this.debugData("oneRecord()", { query, args });
     return isQuery(query)
-      ? this.one(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions))
+      ? this.one(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions)) as Promise<TableRecord<T>>
       : this.fetchOne(query, this.withRecordOption(args[0] as FetchOptions))
   }
 
   async anyRecord(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
-  ) {
+  ): Promise<TableRecord<T> | undefined> {
     this.debugData("anyRecord()", { query, args });
     return isQuery(query)
-      ? this.any(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions))
+      ? this.any(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions)) as Promise<TableRecord<T> | undefined>
       : this.fetchAny(query, this.withRecordOption(args[0] as FetchOptions))
   }
 
   async allRecords(
     query?: ColumnsForMethod<T, SelectMethod> | QuerySource,
     ...args: [QueryParams?, FetchOptions?] | [FetchOptions?]
-  ) {
+  ): Promise<TableRecord<T>[]> {
     this.debugData("allRecords()", { query, args });
     return isQuery(query)
-      ? this.all(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions))
+      ? this.all(query, args[0] as QueryParams, this.withRecordOption(args[1] as FetchOptions)) as Promise<TableRecord<T>[]>
       : this.fetchAll(query, this.withRecordOption(args[0] as FetchOptions))
   }
 
   async loaded(
     row: QueryRow,
     options: FetchOptions = { }
-  ) {
+  ): Promise<TableRow<T> | TableRecord<T>> {
     return options.record
       ? this.record(row)
       : row;
   }
 
-  async loadedOne(
+  async loadedOne<O extends FetchOptions = {}>(
     row: QueryRow,
-    options?: FetchOptions
-  ): Promise<ColumnsForMethod<T, RowMethod>> {
-    return this.loaded(row, options);
+    options?: O
+  ): Promise<FetchResult<T, O>> {
+    return await this.loaded(row, options) as FetchResult<T, O>;
   }
 
-  async loadedAny(
+  async loadedAny<O extends FetchOptions = {}>(
     row?: QueryRow,
-    options?: FetchOptions
-  ): Promise<ColumnsForMethod<T, RowMethod> | undefined>{
+    options?: O
+  ): Promise<FetchResult<T, O> | undefined>{
     return row
-      ? this.loaded(row, options)
+      ? await this.loaded(row, options) as FetchResult<T, O>
       : undefined;
   }
 
-  async loadedAll(
+  async loadedAll<O extends FetchOptions = {}>(
     rows: QueryRow[],
-    options?: FetchOptions
-  ): Promise< Array<ColumnsForMethod<T, RowMethod>>> {
+    options?: O
+  ): Promise<FetchResult<T, O>[]> {
     // Hmmm... why did I do this?
     return Promise.all(
       rows.map( row => this.loaded(row, options) )
-    );
+    ) as Promise<FetchResult<T, O>[]>;
   }
 
-  withReloadOption(options={}) {
-    return { ...options, reload: true };
+  withReloadOption<O extends object>(options: O = { } as O) {
+    return { ...options, reload: true as const };
   }
 
-  withRecordOption(options={}) {
-    return { ...options, record: true };
+  withRecordOption<O extends object>(options: O = { } as O) {
+    return { ...options, record: true as const };
   }
 
   //-----------------------------------------------------------------------------
@@ -693,20 +720,20 @@ export class Table<
   //-----------------------------------------------------------------------------
   // Record methods
   //-----------------------------------------------------------------------------
-  newRecord(row: QueryRow) {
+  newRecord(row: QueryRow): TableRecord<T> {
     return recordProxy(
       new this.recordClass(this, row, this.recordConfig)
     );
   }
 
-  record(row: QueryRow) {
+  record(row: QueryRow): Promise<TableRecord<T>> {
     this.debugData("record()", { row });
     return Promise.resolve(
       this.newRecord(row)
     );
   }
 
-  records(rows: QueryRow[]) {
+  records(rows: QueryRow[]): Promise<TableRecord<T>[]> {
     this.debugData("records()", { rows });
     return Promise.resolve(
       rows.map(

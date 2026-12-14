@@ -216,6 +216,43 @@ export type ColumnsForTableMethod<
 
 
 
+/**
+ * The type of a row returned from a table, e.g. by `fetchOne()`.
+ */
+export type TableRow<T extends AnyTable = AnyTable> = ColumnsForMethod<T, RowMethod>
+
+/**
+ * The type of a record returned from a table, e.g. by `fetchOneRecord()`.
+ * The record proxy allows row columns to be accessed directly on the record.
+ */
+export type TableRecord<T extends AnyTable = AnyTable> = RecordInstance & TableRow<T>
+
+/**
+ * A row, or a record if the options include `record: true`.  Note that the
+ * `record` option must be a literal `true` for this to work.
+ */
+export type FetchResult<T extends AnyTable, O> =
+  O extends { record: true } ? TableRecord<T> : TableRow<T>
+
+/**
+ * The result of inserting a row: a record if the options include
+ * `record: true`, the reloaded row with `reload: true`, otherwise the
+ * {@link InsertResult} from the database.
+ */
+export type InsertOneResult<T extends AnyTable, O> =
+  O extends { record: true }
+    ? TableRecord<T>
+    : O extends { reload: true }
+      ? TableRow<T>
+      : InsertResult
+
+/**
+ * The result of updating a row: the reloaded row with `reload: true`,
+ * otherwise the {@link UpdateResult} from the database.
+ */
+export type UpdateOneResult<T extends AnyTable, O> =
+  O extends { reload: true } ? TableRow<T> : UpdateResult
+
 export type FetchOptions = {
   columns?: string | string[]
   orderBy?: string
