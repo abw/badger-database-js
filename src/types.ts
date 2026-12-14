@@ -1,5 +1,6 @@
 // Top-level configuration passed to the connect() method.
 import Builder from './Builder'
+import type { OrderColumn } from './Builder/Order'
 import Database from './Database'
 import Engine from './Engine'
 import { BuilderProxy } from './Proxy'
@@ -350,8 +351,8 @@ export type UpdateOneResult<T extends AnyTable, O> =
 
 export type FetchOptions = {
   columns?: string | string[]
-  orderBy?: string
-  order?: string
+  orderBy?: OrderColumn
+  order?: OrderColumn
   record?: boolean
   pick?: boolean
 }
