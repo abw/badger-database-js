@@ -138,7 +138,7 @@ import type { MusicDatabase } from './music-types'
 import { databaseSchema } from './schema'
 
 const db = connect<MusicDatabase>({
-  database: 'sqlite:music.db',
+  database: 'sqlite://music.db',
   tables:   databaseSchema.tables,
 })
 ```
