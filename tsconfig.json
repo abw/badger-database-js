@@ -1,5 +1,7 @@
 {
   "include": ["src/**/*", "test/**/*"],
+  // type checked separately with its own (strict) tsconfig
+  "exclude": ["test/consumer"],
   "compilerOptions": {
     "paths": {
       "@/src/*":    ["./src/*"],

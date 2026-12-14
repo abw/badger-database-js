@@ -32,7 +32,8 @@
     "docs:build": "vitepress build website",
     "docs:preview": "vitepress preview website",
     "lint": "eslint src test",
-    "test": "vitest --ui --coverage"
+    "test": "vitest --ui --coverage",
+    "test:consumer": "$npm_execpath lib && tsx test/consumer/generate.ts && tsc -p test/consumer"
   },
   "keywords": [
     "badger",
