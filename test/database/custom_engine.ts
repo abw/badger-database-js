@@ -12,15 +12,15 @@ class BadgerEngine extends Engine {
   async disconnect() {
     // do nothing
   }
-  async run(sql, params=[], options) {
+  async run(sql, params=[], options): Promise<any> {
     this.debugData("run()", { sql, params, options });
     return { changes: 0, badgers: 'one' };
   }
-  async any(sql, params=[], options) {
+  async any(sql, params=[], options): Promise<any> {
     this.debugData("any()", { sql, params, options });
     return { changes: 0, badgers: 'any' };
   }
-  async all(sql, params=[], options) {
+  async all(sql, params=[], options): Promise<any> {
     this.debugData("all()", { sql, params, options });
     return { changes: 0, badgers: 'all' };
   }

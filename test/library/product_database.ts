@@ -11,7 +11,7 @@ class Orders extends Table {
       placed:      details.placed,
     })
     if (details.items) {
-      for (let item of details.items) {
+      for (const item of details.items) {
         await order.addItem(item)
       }
       await order.updateTotalPrice()
@@ -43,7 +43,7 @@ class Order extends Record {
     })
   }
   async calculateTotalPrice() {
-    const items = await this.database.table('order_items')
+    const items = await this.database.table('order_items') as OrderItems
     return await items.orderTotal(this.row.id)
   }
   async updateTotalPrice() {
@@ -54,7 +54,7 @@ class Order extends Record {
 
 class User extends Record {
   async placeOrder(details) {
-    const orders = await this.database.table('orders')
+    const orders = await this.database.table('orders') as Orders
     return await orders.placeOrder({
       ...details, customer_id: this.row.id
     })

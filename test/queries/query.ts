@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { connect } from '../../src/Database.js'
 import { setDebug } from '../../src/Utils/Debug.js'
+import { BuilderProxy } from '../../src/Proxy/Builder'
 
 let db;
 
@@ -35,10 +36,11 @@ test( 'connect',
           db => db.select('*').from('user'),
         selectBobby:
           db => db.select('*').from('user').where({ name: 'Bobby Badger' }),
+        // query() returns a string or a builder, depending on the query
         selectByName:
-          db => db.query('select').where('name'),
+          db => (db.query('select') as BuilderProxy).where('name'),
         selectByEmail:
-          db => db.query('select').where('email'),
+          db => (db.query('select') as BuilderProxy).where('email'),
       }
     });
     expect(db.engine.engine).toBe('sqlite')

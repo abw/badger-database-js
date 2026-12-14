@@ -84,9 +84,9 @@ export async function connectUserDatabase(engine='sqlite') {
 //-----------------------------------------------------------------------------
 // Run numerous tests
 //-----------------------------------------------------------------------------
-export const runUserDatabaseTests = async (engine, options) => {
+export const runUserDatabaseTests = async (engine) => {
   const postgres  = engine === 'postgres'
-  const userdb    = await connectUserDatabase(engine, options)
+  const userdb    = await connectUserDatabase(engine)
   const users     = await userdb.table('users')
   const companies = await userdb.table('companies')
   const employees = await userdb.table('employees')
@@ -189,7 +189,7 @@ export const runUserDatabaseTests = async (engine, options) => {
           id => ({ id, company_id, name: `Product #${id}` })
         )
       ).flat()
-      await products.insert(productList, { sanitizeResult: true })
+      await products.insert(productList)
       pass()
     }
   )

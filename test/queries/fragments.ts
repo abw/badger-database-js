@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { fail } from '@abw/badger-utils'
 import { expandFragments } from '../../src/Utils/Queries.js'
+import Queryable from '../../src/Queryable'
 
 const fragments = {
   table: 'badgers',
@@ -12,10 +13,11 @@ const fragments = {
   loopB: 'loopB then <loopA>',
 }
 
+// mock queryable which only implements fragment()
 const queryable = {
   fragment: name => fragments[name]
     || fail("Invalid query fragment in SQL expansion: <", name, ">")
-}
+} as unknown as Queryable
 
 test( 'expand query',
   () => expect(

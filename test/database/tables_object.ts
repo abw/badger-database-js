@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import Table from '../../src/Table/Table.js'
 import Tables from '../../src/Tables.js'
+import { TableSpec } from '../../src/types'
 import { connect } from '../../src/Database.js'
 
 let db;
@@ -9,9 +10,9 @@ let fetchedTable = '';
 // dummy Tables class which sets fetchTable so we can check
 // it's being called
 class MyTables extends Tables {
-  table(name) {
+  async table(name) {
     fetchedTable = name;
-    return this.tables[name];
+    return this.tables[name] as TableSpec;
   }
 }
 

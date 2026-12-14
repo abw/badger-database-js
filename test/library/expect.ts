@@ -15,5 +15,5 @@ export const expectOpTypeSql = (op, type, sql) => {
   expect(op.sql()).toBe(sql)
 }
 
-export const pass = () =>
+export const pass = (_message?: string) =>
   expect(true).toBeTruthy()

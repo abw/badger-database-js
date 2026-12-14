@@ -202,7 +202,7 @@ export async function connectMusicDatabase(engine='sqlite') {
     relations: {
       artist: 'artist_id -> artists.id',
       tracks: {
-        type:       'many',
+        type:       'many' as const,
         table:      'tracks',
         localKey:   'id',
         remoteKey:  'album_id',
@@ -210,7 +210,7 @@ export async function connectMusicDatabase(engine='sqlite') {
         where:      { bonus: 0 }
       },
       bonus_tracks: {
-        type:       'many',
+        type:       'many' as const,
         table:      'tracks',
         localKey:   'id',
         remoteKey:  'album_id',
@@ -241,10 +241,10 @@ export async function connectMusicDatabase(engine='sqlite') {
 //-----------------------------------------------------------------------------
 // Run numerous tests
 //-----------------------------------------------------------------------------
-export const runMusicDatabaseTests = async (database, options) => {
+export const runMusicDatabaseTests = async (database) => {
   console.log(`running music database tests`)
 
-  const musicdb = await connectMusicDatabase(database, options)
+  const musicdb = await connectMusicDatabase(database)
   const artists = await musicdb.table('artists');
   const albums  = await musicdb.table('albums');
   const tracks  = await musicdb.table('tracks');

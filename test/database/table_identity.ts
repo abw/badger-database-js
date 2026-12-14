@@ -71,8 +71,8 @@ test( 'employees identity',
 test( 'badgers id and keys',
   async () => {
     const badgers = await db.table('badgers');
-    expect( badgers.id, 'id' );
-    expect( badgers.keys, ['id'] );
+    expect(badgers.id).toBe('id');
+    expect(badgers.keys).toStrictEqual(['id']);
     expect(
       badgers.identity({ id: 123, name: 'OneTwoThree' })
     ).toStrictEqual({
@@ -84,8 +84,8 @@ test( 'badgers id and keys',
 test( 'ferrets id and keys',
   async () => {
     const ferrets = await db.table('ferrets');
-    expect( ferrets.id, 'ferret_id' );
-    expect( ferrets.keys, ['ferret_id'] );
+    expect(ferrets.id).toBe('ferret_id');
+    expect(ferrets.keys).toStrictEqual(['ferret_id']);
     expect(
       ferrets.identity({ ferret_id: 123, name: 'OneTwoThree' })
     ).toStrictEqual({
@@ -97,8 +97,8 @@ test( 'ferrets id and keys',
 test( 'stoats id and keys',
   async () => {
     const stoats = await db.table('stoats');
-    expect( stoats.id, undefined );
-    expect( stoats.keys, ['key1', 'key2'] );
+    expect(stoats.id).toBeUndefined();
+    expect(stoats.keys).toStrictEqual(['key1', 'key2']);
     expect(
       stoats.identity({ key1: 123, key2: 456, name: 'OneTwoThree' })
     ).toStrictEqual({

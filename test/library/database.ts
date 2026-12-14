@@ -33,6 +33,7 @@ export const createDatabase = async (config=defaultConfig) => connect(config);
 export const database = createDatabase();
 
 export class MockDatabase {
+  engine: string
   constructor() {
     this.engine = 'MockEngine'
   }
