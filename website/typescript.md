@@ -321,6 +321,25 @@ const titles = await db.all(
 ) as AlbumTitle[]
 ```
 
+A [named query](named-queries) can be a SQL string or a function that
+returns a query builder.  The `query()` method returns the named query, so
+its type is `string | BuilderProxy`.  If you want to build on a named query
+that you know is a query builder then you'll need to cast it.
+
+```ts
+import { connect, BuilderProxy } from '@abw/badger-database'
+
+const db = connect({
+  database: 'sqlite:memory',
+  queries: {
+    selectUsers:
+      db => db.select('*').from('users'),
+    selectByName:
+      db => (db.query('selectUsers') as BuilderProxy).where('name'),
+  }
+})
+```
+
 Dates and timestamps are returned by the database drivers as strings or
 `Date` objects, depending on the driver and its configuration.  The type
 generator doesn't know which, so specify the `type` for these columns

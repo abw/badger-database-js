@@ -1,5 +1,5 @@
 // Uses the generated types.  This is type checked, not run.
-import { connect } from '@abw/badger-database'
+import { connect, type BuilderProxy } from '@abw/badger-database'
 import type { ConsumerDatabase, ArtistsTableRow } from './types.js'
 import { schema } from './schema.js'
 
@@ -7,6 +7,14 @@ export async function usage() {
   const db = connect<ConsumerDatabase>({
     database: 'sqlite:memory',
     tables:   schema.tables,
+    queries: {
+      selectArtists:
+        db => db.select('*').from('artists'),
+      // query() returns a string or a builder, so building on a named
+      // query needs a cast
+      selectByName:
+        db => (db.query('selectArtists') as BuilderProxy).where('name'),
+    }
   })
 
   // table names
@@ -63,6 +71,9 @@ export async function usage() {
   // named queries
   const sorted = await albumsTable.all('byTitle')
 
+  // database named queries
+  const byName = await db.all('selectByName', ['Spinal Tap'])
+
   // the model
   const modelArtists = await db.model.artists
   const modelRow: ArtistsTableRow = await modelArtists.fetchOne({ id })
@@ -70,6 +81,6 @@ export async function usage() {
   await db.disconnect()
 
   return {
-    maybe, rows, reloaded, name, greeting, artistName, titles, sorted, modelRow
+    maybe, rows, reloaded, name, greeting, artistName, titles, sorted, byName, modelRow
   }
 }
