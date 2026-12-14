@@ -2,15 +2,27 @@ import { connect as connect } from '../../src/Database.js'
 import { invalid } from '../../src/Utils/Error.js'
 
 export const sqlite   = 'sqlite:memory';
-export const mysql    = 'mysql://test:test@localhost/test';
+// mysql2 3.x refuses to fetch the server's public key for caching_sha2_password
+// authentication over a non-TLS connection unless allowPublicKeyRetrieval is set
+export const mysql    = {
+  engine:   'mysql',
+  host:     'localhost',
+  database: 'test',
+  user:     'test',
+  password: 'test',
+  allowPublicKeyRetrieval: true,
+};
 export const postgres = 'postgres://test:test@localhost/test';
 
 const configs = {
   mysql, postgres, sqlite
 }
 
-export const databaseConfig = engine =>
-  configs[engine] || invalid('engine', engine)
+// returns a copy of object configs because connect() modifies them
+export const databaseConfig = engine => {
+  const config = configs[engine] || invalid('engine', engine)
+  return typeof config === 'object' ? { ...config } : config
+}
 
 export const defaultConfig = {
   database: databaseConfig('sqlite'),

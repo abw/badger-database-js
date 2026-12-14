@@ -10,6 +10,8 @@ const database = {
   database: 'test',
   user:     'test',
   password: 'test',
+  // required by mysql2 3.x for caching_sha2_password authentication without TLS
+  allowPublicKeyRetrieval: true,
 }
 const config = {
   database
@@ -210,7 +212,10 @@ test( 'fetch one row via database()',
 
 test( 'fetch one row via database() with string',
   async () => {
-    const mysql = await engine({ database: engineString })
+    const mysql = await engine({
+      database: engineString,
+      engineOptions: { allowPublicKeyRetrieval: true }
+    })
     const row   = await mysql.one(
       `SELECT id, name, email FROM user WHERE email=?`,
       ['bobby@badgerpower.com']
