@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import pkg from './package.json' with { type: 'json' }
 
 // dependencies, database drivers and node built-ins aren't bundled
@@ -11,8 +10,11 @@ const external = [
 ]
 
 export default defineConfig({
+  resolve: {
+    // resolve the @/src/* etc. paths in tsconfig.json
+    tsconfigPaths: true,
+  },
   plugins: [
-    tsconfigPaths(),
     dts({
       // bundle the declarations into one index.d.ts: the source uses
       // extensionless imports which NodeNext consumers can't resolve
@@ -32,7 +34,7 @@ export default defineConfig({
       name: '@abw/badger-database',
       fileName: 'badger-database'
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // ssr: true ignores lib.fileName, so set the entry file name here
         entryFileNames: 'badger-database.js',
