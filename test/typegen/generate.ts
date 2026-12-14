@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { snakeToStudly } from '@abw/badger-utils'
 import {
   defaultDatabaseTypeNameGenerator,
-  defaultTableActionTypeNameGenerator,
+  defaultTableColumnsTypeNameGenerator,
   defaultTableTypeNameGenerator,
   generateTableTypeNames
 } from '@/src/TypeGen'
@@ -39,17 +39,17 @@ test( 'generateTableTypeName("MyDiningRoom")',
   )
 )
 
-test( 'defaultTableActionTypeNameGenerator("ArtistsTable", "select")',
+test( 'defaultTableColumnsTypeNameGenerator("ArtistsTable", "select")',
   () => expect(
-    defaultTableActionTypeNameGenerator('ArtistsTable', 'select')
+    defaultTableColumnsTypeNameGenerator('ArtistsTable', 'select')
   ).toEqual(
     'ArtistsTableSelectColumns'
   )
 )
 
-test( 'defaultTableActionTypeNameGenerator("ArtistsTable", "funky_monkey")',
+test( 'defaultTableColumnsTypeNameGenerator("ArtistsTable", "funky_monkey")',
   () => expect(
-    defaultTableActionTypeNameGenerator('ArtistsTable', 'funky_monkey')
+    defaultTableColumnsTypeNameGenerator('ArtistsTable', 'funky_monkey')
   ).toEqual(
     'ArtistsTableFunkyMonkeyColumns'
   )
@@ -60,10 +60,13 @@ test( 'generateTableTypeNames("artists")',
     generateTableTypeNames('artists')
   ).toStrictEqual({
     table: 'ArtistsTable',
-    insert: 'ArtistsTableInsertColumns',
-    update: 'ArtistsTableUpdateColumns',
-    select: 'ArtistsTableSelectColumns',
-    delete: 'ArtistsTableDeleteColumns',
+    row:   'ArtistsTableRow',
+    actions: {
+      insert: 'ArtistsTableInsertColumns',
+      update: 'ArtistsTableUpdateColumns',
+      select: 'ArtistsTableSelectColumns',
+      delete: 'ArtistsTableDeleteColumns',
+    }
   })
 )
 
@@ -78,29 +81,35 @@ test( 'generateTableTypeNames("artists") with custom table type generator',
     )
   ).toStrictEqual({
     table: 'TableArtists',
-    insert: 'TableArtistsInsertColumns',
-    update: 'TableArtistsUpdateColumns',
-    select: 'TableArtistsSelectColumns',
-    delete: 'TableArtistsDeleteColumns',
+    row:   'TableArtistsRow',
+    actions: {
+      insert: 'TableArtistsInsertColumns',
+      update: 'TableArtistsUpdateColumns',
+      select: 'TableArtistsSelectColumns',
+      delete: 'TableArtistsDeleteColumns',
+    }
   })
 )
 
-test( 'generateTableTypeNames("artists") with custom table action type generator',
+test( 'generateTableTypeNames("artists") with custom table columns type generator',
   () => expect(
     generateTableTypeNames(
       'artists',
       {
         tableTypeNameGenerator: name =>
           `Table${snakeToStudly(name)}`,
-        tableActionTypeNameGenerator: (name, action) =>
+        tableColumnsTypeNameGenerator: (name, action) =>
           `${name}${snakeToStudly(action)}Action`
       }
     )
   ).toStrictEqual({
-    table:  'TableArtists',
-    insert: 'TableArtistsInsertAction',
-    update: 'TableArtistsUpdateAction',
-    select: 'TableArtistsSelectAction',
-    delete: 'TableArtistsDeleteAction',
+    table: 'TableArtists',
+    row:   'TableArtistsRow',
+    actions: {
+      insert: 'TableArtistsInsertAction',
+      update: 'TableArtistsUpdateAction',
+      select: 'TableArtistsSelectAction',
+      delete: 'TableArtistsDeleteAction',
+    }
   })
 )
