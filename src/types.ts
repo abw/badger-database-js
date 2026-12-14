@@ -307,7 +307,8 @@ export type RecordConstructor = new (table: TableInstance, row: QueryRow, config
 export type RecordConfig = DebugConfig
 
 
-export type RelationsConfig = Record<string, RelationConfig>
+// A relation can be defined as a string, e.g. `id => albums.artist_id`, or an object
+export type RelationsConfig = Record<string, string | RelationConfig>
 export type RelationType = 'any' | 'one' | 'many' | 'map'
 export type RelationArrow = '~>' | '->' | '=>' | '#>'
 export type RelationArrowMap = Record<RelationArrow, RelationType>
