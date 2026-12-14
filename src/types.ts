@@ -225,6 +225,12 @@ export type ColumnsForTableMethod<
 
 
 /**
+ * An empty options object, used as the default for option type parameters,
+ * e.g. `fetchOne<O extends FetchOptions = NoOptions>(...)`.
+ */
+export type NoOptions = Record<never, never>
+
+/**
  * The type of a row returned from a table, e.g. by `fetchOne()`.
  */
 export type TableRow<T extends AnyTable = AnyTable> = ColumnsForMethod<T, RowMethod>
@@ -295,8 +301,7 @@ export type UpdateResult = Record<string, any>
 export type DeleteResult = Record<string, any>
 
 export type RecordConstructor = new (table: TableInstance, row: QueryRow, config: RecordConfig, ) => RecordInstance
-export type RecordConfig = {
-}
+export type RecordConfig = DebugConfig
 
 
 export type RelationsConfig = Record<string, RelationConfig>

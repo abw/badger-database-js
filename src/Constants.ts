@@ -48,7 +48,7 @@ export const BEGIN            = 'BEGIN'
 export const ROLLBACK         = 'ROLLBACK'
 export const COMMIT           = 'COMMIT'
 
-export const MATCH_DATABASE_URL = /^(\w+):\/\/(?:(?:(\w+)(?::([^@\/]+))?@)?(\w+)(?::(\d+))?\/)?(\w+)/;
+export const MATCH_DATABASE_URL = /^(\w+):\/\/(?:(?:(\w+)(?::([^@/]+))?@)?(\w+)(?::(\d+))?\/)?(\w+)/;
 
 export const MATCH_DATABASE_ELEMENTS = {
   engine:   1,

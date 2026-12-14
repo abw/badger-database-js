@@ -11,6 +11,7 @@ const database = {
   password: 'test',
   engine:   'postgres',
 }
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by the tests commented out below
 const config = {
   database
 }

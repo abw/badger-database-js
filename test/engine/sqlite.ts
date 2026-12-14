@@ -50,7 +50,7 @@ test( 'engine in database',
 test( 'no engine error',
   () => expect(
     () => {
-      const sqlite = engine({
+      engine({
         database: {
           filename: ':memory:'
         }

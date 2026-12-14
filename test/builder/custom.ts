@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { range } from '@abw/badger-utils'
 import { DatabaseInstance } from '@/src/types'
 import { expectToThrowErrorTypeMessage } from '../library/expect.js'
-import { connect, Builder, registerBuilder, comma, QueryBuilderError, BuilderMethods } from '../../src/index'
+import { connect, Builder, registerBuilder, comma, QueryBuilderError } from '../../src/index'
 
 let db: DatabaseInstance
 

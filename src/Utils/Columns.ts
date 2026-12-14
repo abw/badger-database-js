@@ -1,4 +1,4 @@
-import { isArray, isObject, isString, joinList, joinListAnd, noValue, objMap, splitList } from '@abw/badger-utils'
+import { isArray, isObject, isString, joinListAnd, noValue, splitList } from '@abw/badger-utils'
 import { bitSplitter, defaultIdColumn } from '../Constants'
 import { throwColumnValidationError } from './Error'
 import { TableColumn, TableColumnConfig, TableColumnFragments, TableColumns, TableColumnsConfig, TableSpec } from '../types'

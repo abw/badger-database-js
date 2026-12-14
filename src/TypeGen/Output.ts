@@ -45,7 +45,7 @@ export const outputTableTypes = (
 
 export const outputDatabaseType = (
   types: DatabaseTypes,
-  options: OutputTypesConfig = { }
+  _options: OutputTypesConfig = { }
 ) => {
   return [
     '//---------------------------------------------------------------------------',

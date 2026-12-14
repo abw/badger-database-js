@@ -1,8 +1,7 @@
 // DEPRECATED - moved into ../TypeGen
-import { capitalise, fail } from '@abw/badger-utils'
-import { DatabaseSpec, TableColumn, TableSpec } from '../types'
+import { capitalise } from '@abw/badger-utils'
+import { DatabaseSpec, TableSpec } from '../types'
 import { prepareColumns, prepareKeys } from './Columns'
-import Table from '../Table/Table'
 import { throwColumnValidationError } from './Error'
 
 type TableActions = 'select' | 'insert' | 'update' | 'delete'

@@ -3,8 +3,7 @@ import { singleWord } from './Constants'
 import { fail, isFunction, isString } from '@abw/badger-utils'
 import { expandFragments, missing } from './Utils'
 import {
-  DatabaseInstance, EngineInstance, FetchOptions, RunOptions, NamedQueries, NamedQuery, NamedQueryBuilder, QueryableConfig, QueryableInstance,
-  QueryFragments,
+  DatabaseInstance, EngineInstance, FetchOptions, RunOptions, NamedQueries, NamedQueryBuilder, QueryableConfig, QueryFragments,
   QueryParams, QueryRow, QuerySource, TransactionInstance
 } from './types'
 import { BuilderProxy } from './Proxy'

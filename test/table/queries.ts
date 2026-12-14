@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { connect } from '../../src/Database.js'
-import { ConnectConfig, DatabaseInstance, TableInstance } from '@/src/types'
+import { ConnectConfig, DatabaseInstance } from '@/src/types'
 
 let db: DatabaseInstance;
 let floydId;

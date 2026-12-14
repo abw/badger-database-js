@@ -4,7 +4,7 @@ import {
   allColumns, doubleQuote, equals, whereTrue, BEGIN, COMMIT, ROLLBACK
 } from './Constants'
 import {
-  missing, SQLParseError, unexpectedRowCount, addDebugMethod, DebugConfig
+  missing, SQLParseError, unexpectedRowCount, addDebugMethod
 } from "./Utils/index"
 import {
   DatabaseConnection, EngineConfig, EngineOptions, ExecuteOptions, QueryArgs, QueryOptions,

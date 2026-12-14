@@ -10,16 +10,13 @@ import {
 } from '../Utils/index.js'
 import {
   CheckColumnsOptions, CheckedColumnsData, DatabaseInstance, DeleteOptions,
-  DeleteResult, FetchOptions, InsertOptions, InsertResult, BuilderInstance,
-  QueryOptions, QueryParams, RecordConfig, RecordConstructor, RelationsConfig,
+  DeleteResult, FetchOptions, InsertOptions, InsertResult, QueryOptions, QueryParams, RecordConfig, RecordConstructor, RelationsConfig,
   TableColumns, TableSpec, UpdateOptions, UpdateResult, QueryRow, TableConfig,
-  NamedQuery, QuerySource, NamedQueries, TableInstance, AnyTable, ColumnsForTableMethod,
-  ColumnsForMethod, TableMethod,
-  InsertMethod, UpdateMethod, SelectMethod,
+  QuerySource, NamedQueries, TableInstance, AnyTable, ColumnsForMethod, InsertMethod, UpdateMethod, SelectMethod,
   DeleteMethod,
   AnyData,
-  RowMethod,
-  TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult, RecordInstance
+  TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult, RecordInstance,
+  NoOptions
 } from '../types.js'
 
 const methodAliases = {
@@ -121,11 +118,11 @@ export class Table<
   //-----------------------------------------------------------------------------
   // Basic queries - insert
   //-----------------------------------------------------------------------------
-  insert<O extends InsertOptions = {}>(
+  insert<O extends InsertOptions = NoOptions>(
     data: ColumnsForMethod<T, InsertMethod>,
     options?: O
   ): Promise<InsertOneResult<T, O>>
-  insert<O extends InsertOptions = {}>(
+  insert<O extends InsertOptions = NoOptions>(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: O
   ): Promise<InsertOneResult<T, O>[]>
@@ -163,7 +160,7 @@ export class Table<
     return this.checkWritableColumns(data, options);
   }
 
-  async insertOne<O extends InsertOptions = {}>(
+  async insertOne<O extends InsertOptions = NoOptions>(
     data: ColumnsForMethod<T, InsertMethod>,
     options?: O
   ): Promise<InsertOneResult<T, O>> {
@@ -175,7 +172,7 @@ export class Table<
     return await this.inserted(data, insert, options) as InsertOneResult<T, O>;
   }
 
-  async insertAll<O extends InsertOptions = {}>(
+  async insertAll<O extends InsertOptions = NoOptions>(
     data: Array<ColumnsForMethod<T, InsertMethod>>,
     options?: O
   ): Promise<InsertOneResult<T, O>[]> {
@@ -277,7 +274,7 @@ export class Table<
     return [update, criteria]
   }
 
-  async updateOne<O extends UpdateOptions = {}>(
+  async updateOne<O extends UpdateOptions = NoOptions>(
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
     options?: O
@@ -291,7 +288,7 @@ export class Table<
       : unexpectedRowCount(update.changes, 'updated');
   }
 
-  async updateAny<O extends UpdateOptions = {}>(
+  async updateAny<O extends UpdateOptions = NoOptions>(
     set: ColumnsForMethod<T, UpdateMethod>,
     where?: ColumnsForMethod<T, SelectMethod>,
     options: O = { } as O
@@ -428,7 +425,7 @@ export class Table<
     return query
   }
 
-  async fetchOne<O extends FetchOptions = {}>(
+  async fetchOne<O extends FetchOptions = NoOptions>(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O>> {
@@ -437,7 +434,7 @@ export class Table<
     return await this.loadedOne(row, options);
   }
 
-  async fetchAny<O extends FetchOptions = {}>(
+  async fetchAny<O extends FetchOptions = NoOptions>(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O> | undefined> {
@@ -448,7 +445,7 @@ export class Table<
       : undefined;
   }
 
-  async fetchAll<O extends FetchOptions = {}>(
+  async fetchAll<O extends FetchOptions = NoOptions>(
     where: ColumnsForMethod<T, SelectMethod>,
     options?: O
   ): Promise<FetchResult<T, O>[]> {
@@ -582,14 +579,14 @@ export class Table<
       : row;
   }
 
-  async loadedOne<O extends FetchOptions = {}>(
+  async loadedOne<O extends FetchOptions = NoOptions>(
     row: QueryRow,
     options?: O
   ): Promise<FetchResult<T, O>> {
     return await this.loaded(row, options) as FetchResult<T, O>;
   }
 
-  async loadedAny<O extends FetchOptions = {}>(
+  async loadedAny<O extends FetchOptions = NoOptions>(
     row?: QueryRow,
     options?: O
   ): Promise<FetchResult<T, O> | undefined>{
@@ -598,7 +595,7 @@ export class Table<
       : undefined;
   }
 
-  async loadedAll<O extends FetchOptions = {}>(
+  async loadedAll<O extends FetchOptions = NoOptions>(
     rows: QueryRow[],
     options?: O
   ): Promise<FetchResult<T, O>[]> {

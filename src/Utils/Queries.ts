@@ -1,6 +1,5 @@
 import Builder from '../Builder.js'
 import { fail, isString } from '@abw/badger-utils'
-import Queryable from '../Queryable'
 import { QueryableInstance, QuerySource } from '../types'
 
 export const isQuery = (query: any): query is QuerySource =>

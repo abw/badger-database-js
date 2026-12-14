@@ -88,7 +88,7 @@ export class Builder {
     );
   }
 
-  initBuilder(...args: any[]) {
+  initBuilder(..._args: any[]) {
     // stub for subclasses
   }
 

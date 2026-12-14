@@ -2,7 +2,7 @@ import Builder from './Builder'
 import { addDebugMethod, DebugConfig, missing } from './Utils'
 import { fail, isArray, isFunction, isString } from '@abw/badger-utils'
 import {
-  BuilderInstance, EngineInstance, QueryArgs, QueryOptions, QueryParams,
+  EngineInstance, QueryArgs, QueryOptions, QueryParams,
   TransactionInstance
 } from './types'
 import { BuilderProxy } from './Proxy'

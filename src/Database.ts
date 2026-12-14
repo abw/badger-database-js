@@ -9,7 +9,7 @@ import { addDebugMethod } from './Utils'
 import { databaseBuilder } from './Builders'
 import { fail } from '@abw/badger-utils'
 import {
-  AnyDatabase, BuilderInstance, ConnectConfig, DatabaseModel, EngineInstance, TableFromDatabase,
+  AnyDatabase, ConnectConfig, DatabaseModel, EngineInstance, TableFromDatabase,
   TransactionCode, TransactionDatabase,
   TableInstance, TableName, TablesInstance
 } from './types'
