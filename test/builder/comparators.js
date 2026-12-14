@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import Where from '../../src/Builder/Where.js'
 import { connect } from '../../src/Database.js'
 import { sql } from '../../src/index.js'
@@ -125,6 +125,19 @@ test( 'isIn with array of values',
     const query = db.build.from('users').select('id').where(['status', isIn(['pending', 'active'])])
     expect(query.sql()).toBe('SELECT "id"\nFROM "users"\nWHERE "status" IN (?,?)')
     expect(query.allValues()).toStrictEqual(['pending', 'active'])
+  }
+)
+
+test( 'isIn does not write to the console',
+  () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      db.build.from('users').select('id').where(['status', isIn(['pending', 'active'])]).sql()
+      expect(log).not.toHaveBeenCalled()
+    }
+    finally {
+      log.mockRestore()
+    }
   }
 )
 
