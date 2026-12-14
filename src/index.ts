@@ -12,4 +12,5 @@ export * from './Table/index'
 export * from './Tables.js';
 export * from './TypeGen';
 export * from './Utils/index';
+export type * from './types';
 export { connect as default } from './Database'

@@ -1,5 +1,5 @@
 import { newline, unknown } from './Constants'
-import { DatabaseInstance, QueryOptions, QueryParams } from './types'
+import { DatabaseInstance, QueryOptions, QueryParams, Stringable } from './types'
 import { addDebugMethod, spaceAfter, notImplementedInBaseClass, QueryBuilderError } from './Utils'
 import { fail, format, hasValue, isArray, isFunction, isObject, isString, noValue, splitList } from '@abw/badger-utils'
 
@@ -26,7 +26,7 @@ type AllValuesWhereFunction = (
   havingValues: BuilderValues,
 ) => BuilderValues
 type AllValuesWhere = BuilderValues | AllValuesWhereFunction
-export type Stringable = string | number | boolean
+export type { Stringable }
 export type BuilderContext = Record<string, any>
 export type ObjectWithSql = { sql: string }
 /*
