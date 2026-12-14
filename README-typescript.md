@@ -86,15 +86,12 @@ We can use that to pre-generate a set of types for each of the main actions
 (`select`, `insert`, `update` and `delete`) that we can perform on each table
 in the database.
 
-There's an example of this in `./hacks/typegen.ts`.
-
 The database schema is what we pass into the `connect()` method (along with
 various other connection parameters which we'll skip over for now).
 Given a database schema specification like this:
 
 ```js
 const databaseSchema = {
-  name: 'music',          // QUICK HACK - work to be done on this
   tables: {
     artists: {
       // short form
@@ -120,7 +117,24 @@ const databaseSchema = {
 }
 ```
 
-We can generate a set of types like this:
+We can generate a set of types by calling the `typegen()` function, passing
+it the schema and a `name` for the database (or a `typeName`, e.g.
+`MusicDatabase`):
+
+```ts
+import { typegen } from '@abw/badger-database'
+
+await typegen(
+  databaseSchema,
+  {
+    name:       'music',
+    outputFile: 'src/music-types.ts'
+  }
+)
+```
+
+The types are written to the `outputFile` (and also returned as a string).
+They look like this:
 
 ```ts
 //==========================================================================
@@ -213,17 +227,14 @@ export interface MusicDatabase {
 }
 ```
 
-Save that in a file somewhere and then you can import it and use it as a
-generic type parameter when connecting to the database.
-
-(note: you can't do this just yet... it's still a work in progress)
+You can then import the database type and use it as a generic type parameter
+when connecting to the database.
 
 ```ts
 import connect from '@abw/badger-database'
-import { MusicDatabase } from 'MusicDatabaseTypes.ts'
+import type { MusicDatabase } from './music-types'
 
 // This is where we apply the MusicDatabase type to our generic database
-const db = database<MusicDatabase>()
 const db = connect<MusicDatabase>({
   database: {
     // db connection parameters,
@@ -233,7 +244,7 @@ const db = connect<MusicDatabase>({
 })
 
 // The table names are now strictly typed, in this case to `artists` and `albums`
-const artists = db.table('artists')
+const artists = await db.table('artists')
 
 // Each of the methods now has typed arguments (of a form).  The parameters
 // passed to each method must meet the required type.  For example, you
@@ -242,50 +253,32 @@ const artists = db.table('artists')
 // read only.  You must specify the 'id' identifier column for the delete() method.
 const response1 = await artists.insert({ id: 11, name: 'Spinal Tap', volume: 11 })
 const response2 = await artists.update({ name: 'Spin̈al Tap' }, { id: 11 })
-const response3 = await artists.select({ id: 11 })
-const response4 = await artists.select({ volume: 11 })
+const response3 = await artists.fetchOne({ id: 11 })
+const response4 = await artists.fetchAll({ volume: 11 })
 const response5 = await artists.delete({ id: 11 })
+
+// Rows and records returned are also typed
+const spinal = await artists.fetchOne({ id: 11 })     // ArtistsTableRow
+const record = await artists.oneRecord({ id: 11 })    // record with ArtistsTableRow columns
+await record.update({ volume: 12 })                   // update() parameters are typed too
 ```
+
+The same applies to the database `model`, e.g. `await db.model.artists`.
 
 ### Work in Progress
 
 Like I already said, this is a work in progress.
 
-The type generator is now working (see [hacks/typegen.ts]) and the
-[hacks/tstest.ts] file demonstrates the principle of being able to pass
-that type definition for the database down into table modules and methods.
+The type generator is working and the database type can be passed to
+`connect()`.  The table names, table methods (insert, update, fetch, etc.),
+rows, records and the database `model` are all typed accordingly.  The
+`test/typescript/types` directory has an example: `schema.ts` defines the
+schema, `00_generate.ts` generates `types.ts` from it, and
+`test/table/typed.ts` uses the generated types.
 
-The next step is to apply that typing to the main body of code and see if it
-works.
-
-Before we can do that, we need to clean up some of the types used to connect
-to the database and get them to marry up with what's required to generate the
-types.  It would be particularly useful if we can define a single database
-schema that can be passed to both the `connect()` method and the type generator.
-
-The connect code:
-
-```ts
-import { connect } from '@abw/badger-database'
-import { myDbSchema } from 'database-schema.ts'
-import type { MusicDatabase } from 'database-types.ts'
-
-const db = connect<MusicDatabase>(myDbSchema);
-```
-
-The type generator code (pseudo-code - not necessarily working yet)
-
-```ts
-import { typegen } from '@abw/badger-database'
-import { myDbSchema } from 'database-schema.ts'
-
-await typegen(
-  myDbSchema,
-  {
-    outputFile: 'database-types.ts'
-  }
-)
-```
+Relations aren't typed yet, so accessing a relation on a record (e.g.
+`album.tracks`) is a type error for a typed table.  The type generator will
+need to generate types for relations too.
 
 We also need to be able to specify TS types along with table column definitions.
 String and numbers are generally easy.
