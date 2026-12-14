@@ -152,8 +152,8 @@ export type ArtistsTableSelectColumns = {
 export type ArtistsTableDeleteColumns = {
   id: number
 }
-export type ArtistsTableRowColumns = {
-  id?: number
+export type ArtistsTableRow = {
+  id: number
   name: string
   label?: string
   volume?: number
@@ -163,7 +163,7 @@ export type ArtistsTable = {
   update: ArtistsTableUpdateColumns
   select: ArtistsTableSelectColumns
   delete: ArtistsTableDeleteColumns
-  row:    ArtistsTableRowColumns
+  row:    ArtistsTableRow
 }
 
 //---------------------------------------------------------------------------
@@ -188,8 +188,8 @@ export type AlbumsTableSelectColumns = {
 export type AlbumsTableDeleteColumns = {
   album_id: number
 }
-export type AlbumsTableRowColumns = {
-  album_id?: number
+export type AlbumsTableRow = {
+  album_id: number
   artist_id: number
   name: string
   year?: string
@@ -199,7 +199,7 @@ export type AlbumsTable = {
   update: AlbumsTableUpdateColumns
   select: AlbumsTableSelectColumns
   delete: AlbumsTableDeleteColumns
-  row:    AlbumsTableRowColumns
+  row:    AlbumsTableRow
 }
 
 //---------------------------------------------------------------------------

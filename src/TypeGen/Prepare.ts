@@ -13,16 +13,22 @@ export const prepareTablesActionsColumnSpecs = (
     { } as TablesActionsColumnSpecs
   )
 
+/**
+ * Prepare the column specifications for the type of a row returned from a
+ * table.  Required columns and key columns (including the id) are always
+ * present in a row fetched from the database, so they're not optional.
+ */
 export const prepareTableColumnSpecs = (
   table: string,
   spec: TableSpec
 ): TableColumnSpecs => {
-  const columns = prepareColumns(table, spec.columns)
+  const columns  = prepareColumns(table, spec.columns)
+  const { keys } = prepareKeys(table, spec, columns)
 
   return Object.entries(columns).reduce(
     (columns, [name, column]) => {
       const { required=false, type='string' } = column
-      columns.push({ name, type, optional: ! required })
+      columns.push({ name, type, optional: ! required && ! keys.includes(name) })
       return columns
     },
     [ ] as TableColumnSpecs

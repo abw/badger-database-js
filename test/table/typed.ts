@@ -28,7 +28,7 @@ type ArtistsTableDeleteColumns = {
   id: number
 }
 type ArtistsTableRowColumns = {
-  id?: number
+  id: number
   name: string
   volume?: number
 }
