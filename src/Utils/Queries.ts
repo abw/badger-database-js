@@ -14,9 +14,9 @@ export const expandFragments = (
   query = query.trim();
   let sql = query;
   let runaway = 0;
-  let expanded = [ ];
+  const expanded = [ ];
 
-  // eslint-disable-next-line no-constant-condition
+   
   while (true) {
     let replaced = false;
     sql = sql.replace(

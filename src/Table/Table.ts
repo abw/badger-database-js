@@ -180,7 +180,7 @@ export class Table<
     options?: O
   ): Promise<InsertOneResult<T, O>[]> {
     this.debugData("insertAll()", { data, options });
-    let rows: InsertOneResult<T, O>[] = [ ];
+    const rows: InsertOneResult<T, O>[] = [ ];
     for (const row of data) {
       rows.push(await this.insertOne(row, options));
     }
@@ -635,7 +635,7 @@ export class Table<
   ): [string[], any[], CheckedColumnsData] {
     this.debugData("checkColumns()", { data, options})
     const table = this.table;
-    let result: CheckedColumnsData = { };
+    const result: CheckedColumnsData = { };
     // check that all the values supplied correspond to valid columns
     Object.keys(data).forEach(
       column => {

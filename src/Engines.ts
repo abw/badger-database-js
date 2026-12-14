@@ -10,7 +10,7 @@ import { ConnectConfig, DatabaseConnection } from './types'
 type EngineClass = new (config: DatabaseConnection) => Engine
 type EngineConstructor = (config: DatabaseConnection) => Engine
 
-let Engines: Record<string, EngineConstructor> = { }
+const Engines: Record<string, EngineConstructor> = { }
 
 export const registerEngine = (engine: EngineClass) => {
   const ructor   = (config: DatabaseConnection) => new engine(config)

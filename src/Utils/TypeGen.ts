@@ -79,48 +79,48 @@ export const prepareTableTypes = (
   const { keys } = prepareKeys(table, spec, columns)
 
   const insertColumns = Object.entries(columns).reduce(
-      (columns, [name, column]) => {
-        const { readonly=false, required=false, type='string' } = column
-        if (! readonly) {
-          columns.push({ name, type, optional: ! required })
-        }
-        return columns
-      },
+    (columns, [name, column]) => {
+      const { readonly=false, required=false, type='string' } = column
+      if (! readonly) {
+        columns.push({ name, type, optional: ! required })
+      }
+      return columns
+    },
       [ ] as TableColumnTypeSpec[]
-    )
+  )
 
-    const updateColumns = Object.entries(columns).reduce(
-      (columns, [name, column]) => {
-        const { readonly=false, fixed=false, type='string' } = column
-        if (! readonly && ! fixed) {
-          columns.push({ name, type, optional: true })
-        }
-        return columns
-      },
-      [ ] as TableColumnTypeSpec[]
-    )
-
-    const selectColumns = Object.entries(columns).reduce(
-      (columns, [name, column]) => {
-        const { type='string' } = column
+  const updateColumns = Object.entries(columns).reduce(
+    (columns, [name, column]) => {
+      const { readonly=false, fixed=false, type='string' } = column
+      if (! readonly && ! fixed) {
         columns.push({ name, type, optional: true })
-        return columns
-      },
+      }
+      return columns
+    },
       [ ] as TableColumnTypeSpec[]
-    )
+  )
 
-    const deleteColumns = keys.reduce(
-      (deleteColumns, name: string) => {
-        const column = columns[name]
+  const selectColumns = Object.entries(columns).reduce(
+    (columns, [name, column]) => {
+      const { type='string' } = column
+      columns.push({ name, type, optional: true })
+      return columns
+    },
+      [ ] as TableColumnTypeSpec[]
+  )
+
+  const deleteColumns = keys.reduce(
+    (deleteColumns, name: string) => {
+      const column = columns[name]
           || throwColumnValidationError(
             'invalidKey', { table, key: name }
           )
-        const { type='string' } = column
-        deleteColumns.push({ name, type, optional: false })
-        return deleteColumns
-      },
+      const { type='string' } = column
+      deleteColumns.push({ name, type, optional: false })
+      return deleteColumns
+    },
       [ ] as TableColumnTypeSpec[]
-    )
+  )
 
 
   return {

@@ -58,8 +58,8 @@ export const databaseConfig = (
 ) => {
   const database = config.database ||
     ( config.env
-        ? configEnv(config.env, { prefix: config.envPrefix })
-        : missing('database')
+      ? configEnv(config.env, { prefix: config.envPrefix })
+      : missing('database')
     )
 
   const connection: DatabaseConnection = isString(database)
@@ -156,7 +156,7 @@ export const configEnv = (
  * const config = parseDatabaseString('sqlite:memory')
  */
 export const parseDatabaseString = (string: string) => {
-  let config = { } as DatabaseConnection
+  const config = { } as DatabaseConnection
   let match: RegExpMatchArray
 
   if ((match = string.match(/^sqlite:\/\/(.*)/))) {

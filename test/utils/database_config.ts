@@ -201,12 +201,12 @@ test( 'extractDatabaseConfig() with valid keys',
       database: 'mydb'
     })
   ).toStrictEqual({
-      engine: 'postgres',
-      user: 'tommy',
-      password: 'testing',
-      host: 'mydbhost',
-      port: 9876,
-      database: 'mydb'
+    engine: 'postgres',
+    user: 'tommy',
+    password: 'testing',
+    host: 'mydbhost',
+    port: 9876,
+    database: 'mydb'
   })
 )
 
@@ -221,12 +221,12 @@ test( 'extractDatabaseConfig() with valid aliases',
       name: 'mydb'
     })
   ).toStrictEqual({
-      engine: 'postgres',
-      user: 'tommy',
-      password: 'testing',
-      host: 'mydbhost',
-      port: 9876,
-      database: 'mydb'
+    engine: 'postgres',
+    user: 'tommy',
+    password: 'testing',
+    host: 'mydbhost',
+    port: 9876,
+    database: 'mydb'
   })
 )
 
@@ -237,8 +237,8 @@ test( 'extractDatabaseConfig() with sqlite and filename',
       filename: 'wibble.db'
     })
   ).toStrictEqual({
-      engine: 'sqlite',
-      filename: 'wibble.db'
+    engine: 'sqlite',
+    filename: 'wibble.db'
   })
 )
 
@@ -249,8 +249,8 @@ test( 'extractDatabaseConfig() with sqlite and file alias',
       file: 'wibble.db'
     })
   ).toStrictEqual({
-      engine: 'sqlite',
-      filename: 'wibble.db'
+    engine: 'sqlite',
+    filename: 'wibble.db'
   })
 )
 

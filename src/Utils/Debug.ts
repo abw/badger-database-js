@@ -53,7 +53,7 @@ export type DebugComponent =
   'database' | 'engine' | 'query' | 'tables' | 'table' | 'record' |
   'builder' | 'transaction' | 'test'
 
-export let debug: Record<DebugComponent, DebugConfig> = {
+export const debug: Record<DebugComponent, DebugConfig> = {
   database: {
     debug:  false,
     prefix: 'Database',

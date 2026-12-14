@@ -180,13 +180,13 @@ export const thrower = <T extends Record<string,string>>(
   formats: T,
   error: new (message: string) => Error = Error,
 ) =>
-  (fmt: keyof T, data: object) => {
-    const message = format(
-      formats[fmt] || fail("Invalid message format: ", fmt as string),
-      data
-    );
-    throw new error(message)
-  }
+    (fmt: keyof T, data: object) => {
+      const message = format(
+        formats[fmt] || fail("Invalid message format: ", fmt as string),
+        data
+      );
+      throw new error(message)
+    }
 
 const COLUMN_VALIDATION_ERRORS = {
   unknown:            'Unknown "<column>" column in the <table> table',

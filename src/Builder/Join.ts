@@ -51,8 +51,8 @@ export class Join extends Builder {
   resolveLinkString(join: string) {
     // join('a=b.c')
     // join('a.b=c.d')
-    let match = join.match(joinRegex);
-    let config = { };
+    const match = join.match(joinRegex);
+    const config = { };
     if (match) {
       Object.entries(joinElements).map(
         ([key, index]) => config[key] = match[index]

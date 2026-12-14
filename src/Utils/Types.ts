@@ -6,7 +6,7 @@ export const isObjKey = <T extends object>(
   key: PropertyKey,
   obj: T
 ): key is keyof T =>
-  key in obj
+    key in obj
 
 export const isValidTableColumnKey = (key: PropertyKey) =>
   isObjKey(key, VALID_TABLE_COLUMN_KEYS)

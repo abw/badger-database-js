@@ -134,9 +134,9 @@ export const generateTableActionType = (
   types: TableColumnSpecs
 ) => [
   `export type ${name} = {`,
-    ...types.map(
-      spec => `  ${spec.name}${spec.optional ? '?' : ''}: ${spec.type}`
-    ),
+  ...types.map(
+    spec => `  ${spec.name}${spec.optional ? '?' : ''}: ${spec.type}`
+  ),
   `}`
 ].join('\n')
 

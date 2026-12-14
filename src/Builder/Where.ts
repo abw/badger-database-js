@@ -92,7 +92,7 @@ export class Where extends Builder {
 
   resolveLinkObject(criteria: WhereColumnObject) {
     const database = this.lookupDatabase();
-    let values = [ ];
+    const values = [ ];
     const result = Object.entries(criteria).map(
       ([column, value]) => {
         if (isArray(value)) {

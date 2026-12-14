@@ -78,7 +78,7 @@ export const ANSIescape = (
   colors: ANSIColour = { }
 ) => {
   const col = isObject(colors) ? colors : { fg: colors };
-  let escapes = [ ];
+  const escapes = [ ];
   if (col.bg) {
     escapes.push(ANSIescapeCode(col.bg, 'bg'));
   }
@@ -97,7 +97,7 @@ export const color = (colors: ANSIColour) =>
 
 export const palette = (
   palette: Record<string, ANSIColour>
- ) =>
+) =>
   Object.entries(palette).reduce(
     (palette, [key, value]) => {
       palette[key] = color(value)

@@ -4,8 +4,8 @@ import { addDebugMethod, spaceAfter, notImplementedInBaseClass, QueryBuilderErro
 import { fail, format, hasValue, isArray, isFunction, isObject, isString, noValue, splitList } from '@abw/badger-utils'
 
 export type BuildersTable = Record<string, typeof Builder>
-export let Builders: BuildersTable = { }
-export let Generators = { }
+export const Builders: BuildersTable = { }
+export const Generators = { }
 
 const defaultContext = (): BuilderContext => ({
   setValues:    [ ],

@@ -91,11 +91,11 @@ export const parseRelationString = (string: string) => {
   const match = string.match(relationStringRegex)
   return match
     ? {
-        from:  match[1],
-        type:  relationType[match[2]] || fail('Invalid type "', match[2], '" specified in relation: ', string),
-        table: match[3],
-        to:    match[4],
-      } as RelationSpec
+      from:  match[1],
+      type:  relationType[match[2]] || fail('Invalid type "', match[2], '" specified in relation: ', string),
+      table: match[3],
+      to:    match[4],
+    } as RelationSpec
     : fail("Invalid relation string specified: ", string);
 }
 
@@ -105,7 +105,7 @@ export const whereRelation = (
 ) => {
   const lkey  = spec.from;
   const rkey  = spec.to;
-  let where   = spec.where || { };
+  const where   = spec.where || { };
   if (lkey && rkey) {
     where[rkey] = record.row[lkey];
   }

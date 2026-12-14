@@ -22,7 +22,7 @@ export class Set extends Where {
 
   resolveLinkObject(criteria: SetColumnObject) {
     const database = this.lookupDatabase();
-    let values = [ ];
+    const values = [ ];
     const result = Object.entries(criteria).map(
       ([column, value]) => {
         values.push(value)
