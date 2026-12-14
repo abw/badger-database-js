@@ -12,6 +12,8 @@
     "noEmit": true,
     "target": "es2020",
     "lib": ["es2022"],
+    // TypeScript 6 no longer includes all @types packages by default
+    "types": ["node"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "strict": true,
