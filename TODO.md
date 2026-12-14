@@ -20,10 +20,6 @@ re-fetching row?
 select() and delete() to work as both data query constructors (e.g.
 `insert({ name: 'Andy' })`) and as the start of a query chain.
 
-## Bugs
-
-* Fix rollup/terser problems with source map (or is this node?)
-
 ## Documentation
 
 * API documentation
