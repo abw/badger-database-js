@@ -1,6 +1,10 @@
 import { whereRelation } from '../Utils/Relation'
+import { RelationFunction, TableRecord } from '../types'
 
-export const many = async (record, spec={}) => {
+/**
+ * Fetch all related records, optionally ordered by the `order` column(s).
+ */
+export const many: RelationFunction<TableRecord[]> = async (record, spec) => {
   const where   = whereRelation(record, spec);
   const order   = spec.order;
   const options = order ? { order } : { };

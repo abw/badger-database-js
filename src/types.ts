@@ -195,6 +195,14 @@ export type AnyDatabase = {
 export type TableName<Model extends AnyDatabase> =
   keyof Model['tables'] & string
 
+/**
+ * The type of the database `model` proxy, which allows tables to be accessed
+ * as properties, e.g. `await db.model.artists`.
+ */
+export type DatabaseModel<Model extends AnyDatabase = AnyDatabase> = {
+  [Name in TableName<Model>]: Promise<TableInstance<TableFromDatabase<Model, Name>>>
+}
+
 export type TableFromDatabase<
   Model extends AnyDatabase,
   TableName extends keyof Model['tables']
@@ -314,8 +322,28 @@ export type RelationSpec = {
   key?:   string
   value?: string
   relation?: string
-  load?: any        // fixme
+  load?: RelationLoader
 }
+
+/**
+ * A custom function to load a relation for a record.
+ */
+export type RelationLoader = (record: RecordInstance) => unknown
+
+/**
+ * A function implementing a relation type (one, any, many, map) which
+ * fetches the related record(s) for a record.
+ */
+export type RelationFunction<R = unknown> = (
+  record: RecordInstance,
+  spec: RelationSpec
+) => Promise<R>
+
+/**
+ * The result of a `map` relation: records (or a column value from each
+ * record) indexed by a key column.
+ */
+export type RelationMap = { [key: string]: unknown }
 
 export type RelationConfig = Partial<
   RelationSpec & Record<RelationAlias, string>
@@ -337,7 +365,7 @@ export type ExecuteOptions = SanitizeResultOptions & {
 }
 
 export type QueryableInstance = InstanceType<typeof Queryable>
-export type DatabaseInstance = InstanceType<typeof Database>
+export type DatabaseInstance<D extends AnyDatabase = AnyDatabase> = Database<D>
 export type EngineInstance = InstanceType<typeof Engine>
 export type BuilderInstance = InstanceType<typeof Builder>
 export type QueryInstance = InstanceType<typeof Query>

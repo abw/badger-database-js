@@ -1,4 +1,4 @@
-import relations from './Relation/index.js'
+import relations from './Relation'
 import { fail } from '@abw/badger-utils'
 import { addDebugMethod } from './Utils/Debug.js'
 import { throwDeletedRecordError } from './Utils/Error.js'

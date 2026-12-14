@@ -6,7 +6,7 @@ export * from './Database'
 export * from './Engine';
 export * from './Engine/index'
 export * from './Engines'
-export * from './Proxy/index.js'
+export * from './Proxy'
 export * from './Record.js'
 export * from './Table/index'
 export * from './Tables.js';

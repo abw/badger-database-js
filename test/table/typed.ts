@@ -207,6 +207,17 @@ test( 'records have typed rows and update()',
   }
 )
 
+test( 'model has typed table properties',
+  async () => {
+    const artists = await db.model.artists
+    const row = await artists.oneRow({ id: 1 })
+    expectTypeOf(row).toEqualTypeOf<ArtistsTableRowColumns>()
+    expect(row.name).toBe('Spinal Tap')
+    // @ts-expect-error: 'albums' is not a table in MusicDatabase
+    await expect(db.model.albums).rejects.toThrow('Invalid table specified: albums')
+  }
+)
+
 test( 'untyped database accepts any table name',
   async () => {
     const untyped = connect({ database: 'sqlite:memory', tables: { } })

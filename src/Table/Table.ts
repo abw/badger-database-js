@@ -1,6 +1,6 @@
 import RecordClass from '../Record.js'
 import Queryable from '../Queryable.js'
-import recordProxy from '../Proxy/Record.js'
+import recordProxy from '../Proxy/Record'
 import { databaseBuilder } from '../Builders.js'
 import { fail, firstValue, isArray, noValue, splitList } from '@abw/badger-utils'
 import { SelectColumn } from '../Builder/Select.js'
@@ -19,7 +19,7 @@ import {
   DeleteMethod,
   AnyData,
   RowMethod,
-  TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult
+  TableRow, TableRecord, FetchResult, InsertOneResult, UpdateOneResult, RecordInstance
 } from '../types.js'
 
 const methodAliases = {
@@ -721,8 +721,10 @@ export class Table<
   // Record methods
   //-----------------------------------------------------------------------------
   newRecord(row: QueryRow): TableRecord<T> {
-    return recordProxy(
-      new this.recordClass(this, row, this.recordConfig)
+    // custom record classes aren't typed for a particular table, so we
+    // assert that the record is for this table
+    return recordProxy<T>(
+      new this.recordClass(this, row, this.recordConfig) as RecordInstance<T>
     );
   }
 

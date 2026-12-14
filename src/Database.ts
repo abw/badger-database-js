@@ -3,13 +3,13 @@ import Table from './Table/index.js'
 import Tables from './Tables.js'
 import Transaction from './Transaction'
 import proxymise from 'proxymise';
-import modelProxy from './Proxy/Model.js';
+import modelProxy from './Proxy/Model';
 import { engine } from './Engines'
 import { addDebugMethod } from './Utils'
 import { databaseBuilder } from './Builders'
 import { fail } from '@abw/badger-utils'
 import {
-  AnyDatabase, BuilderInstance, ConnectConfig, EngineInstance, TableFromDatabase,
+  AnyDatabase, BuilderInstance, ConnectConfig, DatabaseModel, EngineInstance, TableFromDatabase,
   TableInstance, TableName, TablesInstance
 } from './types'
 import { AnyClient } from './Engine'
@@ -28,7 +28,7 @@ export class Database<D extends AnyDatabase = AnyDatabase> extends Queryable {
   state: {
     table: Record<string, TableInstance>
   }
-  model: any      // TODO: type the model proxy
+  model: DatabaseModel<D>
   waiter: any     // TODO: type the waiter proxy
 
   constructor(
