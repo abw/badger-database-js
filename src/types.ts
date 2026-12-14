@@ -98,7 +98,13 @@ export type QuerySource = string | BuilderProxy
 
 export type NamedQueries<Q = QueryableInstance> = Record<string, NamedQuery<Q>>
 export type NamedQuery<Q = QueryableInstance> = string | NamedQueryBuilder<Q>
-export type NamedQueryBuilder<Q = QueryableInstance> = (queryable: Q) => BuilderProxy
+// Declared as a method so that the queryable parameter is checked bivariantly.
+// Otherwise a table subclass, e.g. `class Albums extends Table<AlbumsTable>`,
+// with its `queries` typed as `NamedQueries<this>` wouldn't be assignable to
+// the base Table type.
+export type NamedQueryBuilder<Q = QueryableInstance> = {
+  builder(queryable: Q): BuilderProxy
+}['builder']
 export type QueryFragments = Record<string, string>
 
 
@@ -139,10 +145,13 @@ export type TableSpec = DebugConfig & {
   tableOptions?: Partial<TableConfig>
 }
 
+// Custom table and record classes are typed for a particular table, e.g.
+// `class Albums extends Table<AlbumsTable>`, so the constructor types use
+// `any` to accept them (otherwise they're rejected with strictFunctionTypes)
 export type TableConstructor = new (
   database: DatabaseInstance,
   config: TableConfig
-) => TableInstance
+) => TableInstance<any>
 
 export type TableColumnsConfig = Record<string, TableColumnConfig> | string | string[]
 export type TableColumnConfig = Partial<TableColumn> | string
@@ -371,7 +380,11 @@ export type InsertResult = Record<string, any>
 export type UpdateResult = Record<string, any>
 export type DeleteResult = Record<string, any>
 
-export type RecordConstructor = new (table: TableInstance, row: QueryRow, config: RecordConfig, ) => RecordInstance
+export type RecordConstructor = new (
+  table: TableInstance<any>,
+  row: any,
+  config: RecordConfig,
+) => RecordInstance<any>
 // Custom record classes can define their own configuration options
 export type RecordConfig = DebugConfig & { [key: string]: any }
 
