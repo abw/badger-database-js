@@ -1,7 +1,7 @@
 {
   "name": "@abw/badger-database",
   "version": "2.0.0-alpha.1",
-  "description": "Javascript database abstraction layer",
+  "description": "Javascript and TypeScript database abstraction layer for Sqlite, Postgres, MySQL and MariaDB",
   "type": "module",
   "main": "./dist/badger-database.js",
   "module": "./dist/badger-database.js",
@@ -17,6 +17,9 @@
   "files": [
     "dist"
   ],
+  "engines": {
+    "node": ">=22"
+  },
   "homepage": "https://badgerpower.com/badger-database-js/",
   "repository": {
     "type": "git",
@@ -33,17 +36,23 @@
     "docs:preview": "vitepress preview website",
     "lint": "eslint src test",
     "test": "vitest --ui --coverage",
-    "test:consumer": "$npm_execpath lib && tsx test/consumer/generate.ts && tsc -p test/consumer"
+    "test:consumer": "$npm_execpath lib && tsx test/consumer/generate.ts && tsc -p test/consumer",
+    "prepublishOnly": "$npm_execpath test:consumer"
   },
   "keywords": [
     "badger",
     "database",
-    "sql"
+    "sql",
+    "sqlite",
+    "postgres",
+    "mysql",
+    "mariadb",
+    "typescript"
   ],
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@microsoft/api-extractor": "^7.61.0",
-    "@types/node": "^24.10.1",
+    "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^4.0.14",
     "@vitest/ui": "^4.0.14",
     "better-sqlite3": "^13.2.0",
@@ -64,5 +73,22 @@
     "@abw/badger-utils": "^1.2.6",
     "proxymise": "^1.0.2",
     "tarn": "^3.1.2"
-  }
+  },
+  "peerDependencies": {
+    "better-sqlite3": ">=9.0.0",
+    "mysql2": "^3.0.0",
+    "pg": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "better-sqlite3": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@12.29.0"
 }
