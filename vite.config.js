@@ -1,6 +1,14 @@
 import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import pkg from './package.json' with { type: 'json' }
+
+// dependencies, database drivers and node built-ins aren't bundled
+const external = [
+  ...Object.keys(pkg.dependencies),
+  ...Object.keys(pkg.peerDependencies),
+  /^node:/,
+]
 
 export default defineConfig({
   plugins: [
@@ -29,27 +37,7 @@ export default defineConfig({
         // ssr: true ignores lib.fileName, so set the entry file name here
         entryFileNames: 'badger-database.js',
       },
-      external: [
-        "node:buffer",
-        "node:fs",
-        "node:path",
-        "node:process",
-        "node:fs/promises",
-        "better-sqlite3",
-        "child_process",
-        "mysql2",
-        "mysql2/promise",
-        "os",
-        "sqlite3",
-        "fsevents",
-        "events",
-        "fs",
-        "path",
-        "process",
-        "readline",
-        "timers",
-        "pg",
-      ],
+      external,
     }
   },
   test: {
