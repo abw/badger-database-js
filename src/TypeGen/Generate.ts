@@ -1,9 +1,10 @@
 import { snakeToStudlyPreserveCase } from '@/Utils/Case'
-import { DatabaseSpec, TableSpec, TablesSpec } from '../types'
+import { fail, isFunction } from '@abw/badger-utils'
+import { TableSpec, TablesConfig } from '../types'
 import { prepareTableActionsColumnSpecs, prepareTableColumnSpecs } from './Prepare'
 import {
   ColumnsTypeNameGenerator,
-  DatabaseTypes, MethodTypeNameGenerator, TableActionsColumnSpecs,
+  DatabaseTypes, MethodTypeNameGenerator, TableActionsColumnSpecs, TypeGenSchema,
   TableActionTypes, TableColumnSpecs, TablesTypes, TableTypeNames, TableTypes, TypeGenOptions,
   TypeNameGenerator
 } from './types'
@@ -31,38 +32,44 @@ export const defaultTableColumnsTypeNameGenerator: ColumnsTypeNameGenerator = (
 // Database
 //--------------------------------------------------------------------------
 export const generateDatabaseTypes = (
-  database: DatabaseSpec,
+  schema: TypeGenSchema,
   options: TypeGenOptions = { }
 ): DatabaseTypes => {
   return {
-    databaseTypeName: generateDatabaseTypeName(database.name, options),
-    tablesTypes: generateTablesTypes(database.tables, options)
+    databaseTypeName: generateDatabaseTypeName(options),
+    tablesTypes: generateTablesTypes(schema.tables || { }, options)
   }
 }
 
 export const generateDatabaseTypeName = (
-  database: string,
   options: TypeGenOptions = { }
 ): string => {
   const {
+    name,
+    typeName,
     databaseTypeNameGenerator = defaultDatabaseTypeNameGenerator,
   } = options
-  return databaseTypeNameGenerator(database)
+  return typeName
+    || (name && databaseTypeNameGenerator(name))
+    || fail('No name or typeName specified for the database type')
 }
 
 //--------------------------------------------------------------------------
 // Tables
 //--------------------------------------------------------------------------
 export const generateTablesTypes = (
-  tables: TablesSpec,
+  tables: TablesConfig,
   options?: TypeGenOptions
 ): TablesTypes => {
   return Object.entries(tables).reduce(
     (tts, [name, spec]) => {
-      tts[name] = generateTableTypes(name, spec, options)
+      if (isFunction(spec)) {
+        fail(`Cannot generate types for the ${name} table which is defined as a class`)
+      }
+      tts[name] = generateTableTypes(name, spec as TableSpec, options)
       return tts
     },
-    { }
+    { } as TablesTypes
   )
 }
 

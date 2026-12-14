@@ -118,12 +118,12 @@ test( 'generateDatabaseTypes() passes options to table type generators',
   () => {
     const types = generateDatabaseTypes(
       {
-        name: 'music',
         tables: {
           artists: { columns: 'id name' }
         }
       },
       {
+        name: 'music',
         tableTypeNameGenerator: name =>
           `Table${snakeToStudly(name)}`
       }

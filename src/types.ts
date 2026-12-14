@@ -24,11 +24,6 @@ export type ConnectConfig = QueryableConfig & {
   tablesObject?:  TablesInstance
 }
 
-// Work in progress that should be merged into the above
-export type DatabaseSpec = {
-  name: string
-  tables: TablesSpec
-}
 
 // The loosely-defined object for specifying connection options.  It
 // contains all the various parameters and aliases for connecting.

@@ -24,7 +24,7 @@ export type UsersTableDeleteColumns = {
   id: string
 }
 export type UsersTableRow = {
-  id?: string
+  id: string
   name: string
   email: string
 }
@@ -37,10 +37,44 @@ export type UsersTable = {
 }
 
 //---------------------------------------------------------------------------
+// Table: artists
+//---------------------------------------------------------------------------
+export type ArtistsTableInsertColumns = {
+  id?: number
+  name: string
+  volume?: number
+}
+export type ArtistsTableUpdateColumns = {
+  name?: string
+  volume?: number
+}
+export type ArtistsTableSelectColumns = {
+  id?: number
+  name?: string
+  volume?: number
+}
+export type ArtistsTableDeleteColumns = {
+  id: number
+}
+export type ArtistsTableRow = {
+  id: number
+  name: string
+  volume?: number
+}
+export type ArtistsTable = {
+  insert: ArtistsTableInsertColumns
+  update: ArtistsTableUpdateColumns
+  select: ArtistsTableSelectColumns
+  delete: ArtistsTableDeleteColumns
+  row:    ArtistsTableRow
+}
+
+//---------------------------------------------------------------------------
 // Database
 //---------------------------------------------------------------------------
 export interface DemoDatabase {
   tables: {
     users: UsersTable
+    artists: ArtistsTable
   }
 }

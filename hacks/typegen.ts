@@ -1,10 +1,7 @@
 #!/usr/bin/env tsx
-import { generateDatabaseTypes } from '../src/TypeGen/Generate'
-import { outputDatabaseTypes } from '../src/TypeGen/Output'
-import { inspect } from 'node:util'
+import { typegen } from '../src/TypeGen'
 
-const types = generateDatabaseTypes({
-  name: 'music',
+const output = await typegen({
   tables: {
     artists: {
       columns: 'id:fixed:type=number name:required:type=string label:type=string volume:type=number'
@@ -28,7 +25,6 @@ const types = generateDatabaseTypes({
       }
     }
   }
-})
+}, { name: 'music' })
 
-const output = outputDatabaseTypes(types)
 console.log(output)

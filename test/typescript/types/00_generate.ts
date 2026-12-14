@@ -1,16 +1,12 @@
 #!/usr/bin/env tsx
-import { generateDatabaseTypes } from '../../../src/TypeGen/Generate'
-import { outputDatabaseTypes } from '../../../src/TypeGen/Output'
+// Regenerates ./types.ts from the schema in ./schema.ts
+import { typegen } from '../../../src/TypeGen'
+import { schema, typegenConfig } from './schema'
 
-const types = generateDatabaseTypes({
-  name: 'demo',
-  tables: {
-    users: {
-      columns: 'id:readonly name:required email:required'
-    }
+await typegen(
+  schema,
+  {
+    ...typegenConfig,
+    outputFile: new URL('./types.ts', import.meta.url).pathname
   }
-})
-
-// console.log(`types: `, types);
-const output = outputDatabaseTypes(types)
-console.log(output)
+)

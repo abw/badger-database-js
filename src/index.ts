@@ -10,5 +10,6 @@ export * from './Proxy'
 export * from './Record.js'
 export * from './Table/index'
 export * from './Tables.js';
+export * from './TypeGen';
 export * from './Utils/index';
 export { connect as default } from './Database'

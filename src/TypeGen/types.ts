@@ -1,4 +1,4 @@
-import { TableActions } from '../types'
+import { TableActions, TablesConfig } from '../types'
 /*
  * Generated types for a database specification
  */
@@ -90,9 +90,28 @@ export type MethodTypeNameGenerator = (prefix: string, action: string, suffix?: 
 export type ColumnsTypeNameGenerator = (prefix: string, action: string) => string
 
 /**
+ * The database schema that types are generated from.  This is the same
+ * configuration that is passed to `connect()`.  Anything other than the
+ * `tables` (e.g. the database connection details) is ignored.
+ */
+export type TypeGenSchema = {
+  tables?: TablesConfig
+}
+
+/**
  * Options that can be passed to various type generating functions.
  */
 export type TypeGenOptions = {
+  /**
+   * The name of the database used to generate the database type name,
+   * e.g. `music` for `MusicDatabase`.
+   */
+  name?: string
+  /**
+   * The database type name, e.g. `MusicDatabase`.  This takes precedence
+   * over `name`.
+   */
+  typeName?: string
   databaseTypeNameGenerator?: TypeNameGenerator
   tableTypeNameGenerator?: TypeNameGenerator
   tableMethodTypeNameGenerator?: MethodTypeNameGenerator
@@ -102,6 +121,16 @@ export type TypeGenOptions = {
 
 export type OutputTypesConfig = {
   warning?: string
+}
+
+/**
+ * Options for the {@link typegen} function.
+ */
+export type TypeGenConfig = TypeGenOptions & OutputTypesConfig & {
+  /**
+   * The file to write the generated types to.
+   */
+  outputFile?: string
 }
 
 

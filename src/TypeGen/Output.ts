@@ -57,6 +57,7 @@ export const outputDatabaseType = (
       tableType => `    ${tableType.table}: ${tableType.typeNames.table}`,
     ),
     '  }',
-    '}'
+    '}',
+    ''
   ].join('\n')
 }
