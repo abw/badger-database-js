@@ -22,7 +22,7 @@
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",
-    "lint": "eslint 'src/**/*'",
+    "lint": "eslint src",
     "test": "vitest --ui --coverage",
     "pretest": "pnpm run build",
     "docs:dev": "vitepress dev website",
