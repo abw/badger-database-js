@@ -121,8 +121,16 @@ export class Table<
   //-----------------------------------------------------------------------------
   // Basic queries - insert
   //-----------------------------------------------------------------------------
+  insert(
+    data: ColumnsForMethod<T, InsertMethod>,
+    options?: InsertOptions
+  ): Promise<InsertResult>
+  insert(
+    data: Array<ColumnsForMethod<T, InsertMethod>>,
+    options?: InsertOptions
+  ): Promise<InsertResult[]>
   async insert(
-    data: ColumnsForMethod<T, 'insert'>  | Array<ColumnsForMethod<T, 'insert'>>,
+    data: ColumnsForMethod<T, InsertMethod> | Array<ColumnsForMethod<T, InsertMethod>>,
     options?: InsertOptions
   ) {
     return isArray(data)

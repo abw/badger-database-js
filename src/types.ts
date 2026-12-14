@@ -107,10 +107,14 @@ export type QueryFragments = Record<string, string>
 
 export type TablesConstructor = new (config: TablesConfig) => TablesInstance
 // Loosely defined tables configuration
-export type TablesConfig = Record<string, TableConfig>
+// A table configuration can also be a custom Table class
+export type TablesConfig = Record<string, TableConfig | TableConstructor>
 // export type TableConfig = Record<string, any>       // TODO
 export type TableConfig = DebugConfig & {
   table?: string
+  transact?: TransactionInstance
+  tableClass?: TableConstructor
+  tableOptions?: Partial<TableConfig>
   columns: TableColumnsConfig
   queries?: NamedQueries<TableInstance>
   fragments?: QueryFragments
@@ -134,7 +138,14 @@ export type TableSpec = DebugConfig & {
   keys?: string | string[]
   recordClass?: RecordConstructor
   recordConfig?: RecordConfig
+  tableClass?: TableConstructor
+  tableOptions?: Partial<TableConfig>
 }
+
+export type TableConstructor = new (
+  database: DatabaseInstance,
+  config: TableConfig
+) => TableInstance
 
 export type TableColumnsConfig = Record<string, TableColumnConfig> | string | string[]
 export type TableColumnConfig = Partial<TableColumn> | string
@@ -177,6 +188,13 @@ export type AnyDatabase = {
   // More to go here
   tables: Record<string, AnyTable>
 }
+/**
+ * The names of the tables in a database model, e.g. `'artists' | 'albums'`.
+ * For the default {@link AnyDatabase} this is `string`.
+ */
+export type TableName<Model extends AnyDatabase> =
+  keyof Model['tables'] & string
+
 export type TableFromDatabase<
   Model extends AnyDatabase,
   TableName extends keyof Model['tables']
@@ -287,7 +305,7 @@ export type EngineInstance = InstanceType<typeof Engine>
 export type BuilderInstance = InstanceType<typeof Builder>
 export type QueryInstance = InstanceType<typeof Query>
 export type TablesInstance<D extends AnyDatabase = AnyDatabase> = InstanceType<typeof Tables<D>>
-// export type TableInstance = InstanceType<typeof Table>
+export type TableInstance<T extends AnyTable = AnyTable> = Table<T>
 export type RecordInstance = InstanceType<typeof RecordClass>
 export type TransactionInstance = InstanceType<typeof Transaction>
 export type Stringable = string | number | boolean
