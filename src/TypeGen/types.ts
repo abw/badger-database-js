@@ -23,6 +23,10 @@ export type TableTypes = {
   rowType: string
   typeNames: TableTypeNames
   actionTypes: TableActionTypes
+  /** names of the other tables that the table's relations refer to */
+  relatedTables: string[]
+  /** type imports for the table's custom table and record classes */
+  imports: string[]
 }
 
 /**
@@ -147,17 +151,57 @@ export type TypeGenOptions = {
 
 
 export type OutputTypesConfig = {
+  /**
+   * The warning comment at the start of each generated file.
+   */
   warning?: string
+}
+
+/**
+ * Type for a function that returns the name of the file (without the
+ * extension) that the types for a table are written to.
+ */
+export type TableFileNameGenerator = (table: string) => string
+
+/**
+ * Options for generating the types as one file per table.
+ */
+export type OutputFilesConfig = OutputTypesConfig & {
+  /**
+   * The name of the index file which re-exports the types from the table
+   * files and defines the database type.  Defaults to `index.ts`.
+   */
+  indexFile?: string
+  /**
+   * The extension added to the relative imports between generated files,
+   * e.g. `.ts` or `.js`.  Defaults to none.
+   */
+  importExtension?: string
+  /**
+   * A function returning the name of the file (without the extension) for
+   * a table.  Defaults to the table name.
+   */
+  tableFileName?: TableFileNameGenerator
 }
 
 /**
  * Options for the {@link typegen} function.
  */
-export type TypeGenConfig = TypeGenOptions & OutputTypesConfig & {
+export type TypeGenConfig = TypeGenOptions & OutputFilesConfig & {
   /**
    * The file to write the generated types to.
    */
   outputFile?: string
+  /**
+   * The directory to write the generated types to, as one file per table
+   * and an index file.  This can't be used with `outputFile`.
+   */
+  outputDir?: string
 }
+
+/**
+ * Record mapping the names of generated files to their contents.
+ */
+export type TypeGenFiles = Record<string, string>
 
 

@@ -1,6 +1,6 @@
-// Database schema used to generate the types in ./types.ts.  Run
+// Database schema used to generate the types in ./types.ts and ./files/.  Run
 // ./00_generate.ts to regenerate them after changing this file.
-// The test/typegen/typegen.ts test checks that types.ts is up to date.
+// The test/typegen/typegen.ts test checks that they are up to date.
 import type { TypeGenConfig, TypeGenSchema } from '../../../src/TypeGen'
 import { Albums, Artist } from './classes'
 
@@ -48,5 +48,17 @@ export const typegenConfig: TypeGenConfig = {
   },
   recordClasses: {
     artists: { module: './classes', export: 'Artist' }
+  },
+}
+
+// the same types written as one file per table in ./files/
+export const typegenFilesConfig: TypeGenConfig = {
+  name: 'demo',
+  // module paths are relative to the generated ./files directory
+  tableClasses: {
+    albums: { module: '../classes', export: 'Albums' }
+  },
+  recordClasses: {
+    artists: { module: '../classes', export: 'Artist' }
   },
 }

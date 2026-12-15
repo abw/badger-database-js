@@ -104,6 +104,24 @@ export const generateClassImports = (
   return imports
 }
 
+/**
+ * Generate the type imports for the custom table and record classes, if
+ * any, of a single table.
+ */
+export const generateTableClassImports = (
+  table: string,
+  options: TypeGenOptions = { }
+): string[] => {
+  const tableClass  = options.tableClasses?.[table]
+  const recordClass = options.recordClasses?.[table]
+  return [
+    ...(tableClass
+      ? [ generateClassImport(generateTableClassTypeName(table, options), tableClass) ] : [ ]),
+    ...(recordClass
+      ? [ generateClassImport(generateRecordClassTypeName(table, options), recordClass) ] : [ ]),
+  ]
+}
+
 export const generateDatabaseTypeName = (
   options: TypeGenOptions = { }
 ): string => {
@@ -165,7 +183,9 @@ export const generateTableTypes = (
     tableType,
     rowType,
     typeNames,
-    actionTypes
+    actionTypes,
+    relatedTables: generateTableRelatedTables(tableName, tableSpec, tableNames),
+    imports: generateTableClassImports(tableName, options),
   }
 }
 
@@ -247,6 +267,39 @@ export const generateTableType = (
 //--------------------------------------------------------------------------
 // Relations
 //--------------------------------------------------------------------------
+type PreparedRelation = {
+  name:     string
+  relation: RelationConfig
+  /** the related table, if the relation is known */
+  table?:   string
+}
+
+/**
+ * Prepare the relations defined for a table.  A relation is known if it
+ * doesn't have a custom `load` function and refers to a table in the schema
+ * (as listed in `tableNames`).
+ */
+const prepareTableRelations = (
+  tableName: string,
+  tableSpec: TableSpec,
+  tableNames?: string[]
+): PreparedRelation[] =>
+  Object.entries(tableSpec.relations || { }).map(
+    ([name, config]) => {
+      // copy the config because relationConfig() modifies it
+      const relation = relationConfig(
+        tableName, name,
+        isString(config) ? config : { ...config } as RelationConfig
+      )
+      const known = ! relation.load
+        && relation.table
+        && (! tableNames || tableNames.includes(relation.table))
+      return known
+        ? { name, relation, table: relation.table }
+        : { name, relation }
+    }
+  )
+
 /**
  * Generate the types for the relations defined for a table, e.g.
  * `albums: { type: 'many', table: AlbumsTable }`.  Relations with a custom
@@ -259,23 +312,32 @@ export const generateTableRelationTypes = (
   options: TypeGenOptions = { },
   tableNames?: string[]
 ): string[] =>
-  Object.entries(tableSpec.relations || { }).map(
-    ([name, config]) => {
-      // copy the config because relationConfig() modifies it
-      const relation = relationConfig(
-        tableName, name,
-        isString(config) ? config : { ...config } as RelationConfig
-      )
-      const known = ! relation.load
-        && relation.table
-        && (! tableNames || tableNames.includes(relation.table))
-      if (! known) {
+  prepareTableRelations(tableName, tableSpec, tableNames).map(
+    ({ name, relation, table: related }) => {
+      if (! related) {
         return `${name}: { type: 'unknown' }`
       }
-      const table = generateTableTypeNames(relation.table, options).table
+      const table = generateTableTypeNames(related, options).table
       const value = relation.type === 'map' && relation.value
         ? `, value: '${relation.value}'`
         : ''
       return `${name}: { type: '${relation.type}', table: ${table}${value} }`
     }
   )
+
+/**
+ * Return the names of the other tables whose types are used in the types
+ * for the relations of a table, in the order they're first used.  The table
+ * itself isn't included.
+ */
+export const generateTableRelatedTables = (
+  tableName: string,
+  tableSpec: TableSpec,
+  tableNames?: string[]
+): string[] => [
+  ...new Set(
+    prepareTableRelations(tableName, tableSpec, tableNames)
+      .map( ({ table }) => table )
+      .filter( (table): table is string => Boolean(table) && table !== tableName )
+  )
+]

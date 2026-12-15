@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest'
 import { mkdir, readFile, rm } from 'node:fs/promises'
-import { typegen } from '@/src/index'
-import { schema, typegenConfig } from '@/test/typescript/types/schema'
+import { typegen, typegenFiles } from '@/src/index'
+import { schema, typegenConfig, typegenFilesConfig } from '@/test/typescript/types/schema'
 
 const typesFile = new URL('../typescript/types/types.ts', import.meta.url).pathname
+const typesDir  = new URL('../typescript/types/files/', import.meta.url).pathname
 const outputDir = new URL('../../tmp/typegen/', import.meta.url).pathname
 
 test( 'generated types in test/typescript/types/types.ts are up to date',
@@ -13,6 +14,19 @@ test( 'generated types in test/typescript/types/types.ts are up to date',
     const output = await typegen(schema, typegenConfig)
     const types  = await readFile(typesFile, 'utf8')
     expect(output).toBe(types)
+  }
+)
+
+test( 'generated types in test/typescript/types/files are up to date',
+  async () => {
+    // If this fails then run test/typescript/types/00_generate.ts
+    const files = typegenFiles(schema, typegenFilesConfig)
+    expect(Object.keys(files)).toStrictEqual(
+      ['users.ts', 'artists.ts', 'albums.ts', 'index.ts']
+    )
+    for (const [name, content] of Object.entries(files)) {
+      expect(await readFile(`${typesDir}/${name}`, 'utf8')).toBe(content)
+    }
   }
 )
 

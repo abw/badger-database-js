@@ -7,6 +7,8 @@ import {
   generateClassImports,
   generateDatabaseTypes,
   generateTableRelationTypes,
+  generateTableRelatedTables,
+  generateTableClassImports,
   generateTableTypeNames
 } from '@/src/TypeGen'
 
@@ -238,5 +240,50 @@ test( 'generateDatabaseTypes() with table and record classes',
     ])
     expect(types.tablesTypes.orders.tableType).toMatch('  tableClass: OrdersTableClass\n')
     expect(types.tablesTypes.orders.tableType).toMatch('  recordClass: OrdersTableRecordClass\n')
+  }
+)
+
+//--------------------------------------------------------------------------
+// generateTableRelatedTables()
+//--------------------------------------------------------------------------
+test( 'generateTableRelatedTables()',
+  () => {
+    expect(
+      generateTableRelatedTables(
+        'users',
+        {
+          columns: 'id manager_id',
+          relations: {
+            posts:    'id => posts.user_id',
+            comments: 'id => comments.user_id',
+            drafts:   { type: 'many', table: 'posts', from: 'id', to: 'user_id' },
+            manager:  'manager_id -> users.id',
+            notes:    { load: async () => [ ] },
+            missing:  'id => missing.user_id',
+          }
+        },
+        ['users', 'posts', 'comments']
+      )
+    ).toStrictEqual(['posts', 'comments'])
+  }
+)
+
+//--------------------------------------------------------------------------
+// generateTableClassImports()
+//--------------------------------------------------------------------------
+test( 'generateTableClassImports()',
+  () => {
+    const options = {
+      tableClasses:  { orders: './Orders' },
+      recordClasses: { orders: { module: './records', export: 'Order' }, users: './User' },
+    }
+    expect(generateTableClassImports('orders', options)).toStrictEqual([
+      `import type OrdersTableClass from './Orders'`,
+      `import type { Order as OrdersTableRecordClass } from './records'`,
+    ])
+    expect(generateTableClassImports('users', options)).toStrictEqual([
+      `import type UsersTableRecordClass from './User'`,
+    ])
+    expect(generateTableClassImports('items', options)).toStrictEqual([ ])
   }
 )

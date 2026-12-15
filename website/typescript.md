@@ -305,6 +305,72 @@ The generated types import the classes, so `db.table('albums')` returns an
 `Albums` object with the `titles()` method, and artist records have the
 `greeting()` method.
 
+## One File per Table
+
+For a database with many tables you can write the types to a directory
+instead, with one file for each table, by setting `outputDir` instead of
+`outputFile`.  You can't set both.
+
+```ts
+await typegen(
+  databaseSchema,
+  {
+    name:            'music',
+    outputDir:       'src/music-types',
+    importExtension: '.js',
+    tableClasses:    { albums: '../tables/Albums.js' },
+    recordClasses:   { artists: { module: '../records.js', export: 'Artist' } },
+  }
+)
+```
+
+This writes a file for each table, named after the table, e.g.
+`src/music-types/artists.ts`, containing the types for that table.  It
+imports the table types for any related tables from their files.  There's
+also an index file, `src/music-types/index.ts`, which re-exports the types
+from all of the table files and defines the database type.  The contents of
+the index file are returned.
+
+You can import types from either.
+
+```ts
+import type { MusicDatabase } from './music-types/index.js'
+import type { ArtistsTable } from './music-types/artists.js'
+```
+
+These options can be used with `outputDir`.
+
+| Option            | Default    | Description |
+|-------------------|------------|-------------|
+| `indexFile`       | `index.ts` | The name of the index file. |
+| `importExtension` | none       | The extension added to the imports between the generated files, e.g. `.js` for `NodeNext` module resolution, or `.ts` if you run TypeScript files directly with Node. |
+| `tableFileName`   | the table name | A function which returns the name of the file for a table, without the extension, e.g. `table => table.replaceAll('_', '-')`. |
+
+The `tableClasses` and `recordClasses` module paths are relative to the
+`outputDir`.  The type generator doesn't add the `importExtension` to them,
+so include it in the paths if you need one.
+
+Every generated file starts with a warning comment.  When you run the
+type generator again, any other `.ts` files in the directory that start
+with the same warning are deleted, e.g. the file for a table you've
+removed.  Other files in the directory are left alone.  If you set the
+`warning` option to an empty string then no files are deleted.  Files
+whose contents haven't changed aren't written again.
+
+The index file uses `export type * from ...`, which requires TypeScript 5.0
+or later.
+
+Use the `typegenFiles()` function if you want the contents of the files
+without writing them.  It takes the same arguments as `typegen()` and
+returns an object mapping file names to their contents.
+
+```ts
+import { typegenFiles } from '@abw/badger-database'
+
+const files = typegenFiles(databaseSchema, { name: 'music' })
+// { 'artists.ts': '...', 'albums.ts': '...', 'index.ts': '...' }
+```
+
 ## Limitations
 
 The types for raw SQL queries and named queries can't be generated
