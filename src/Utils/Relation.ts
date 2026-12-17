@@ -105,7 +105,8 @@ export const whereRelation = (
 ) => {
   const lkey  = spec.from;
   const rkey  = spec.to;
-  const where   = spec.where || { };
+  // copy the where clause so that the relation config isn't changed
+  const where   = { ...spec.where };
   if (lkey && rkey) {
     where[rkey] = record.row[lkey];
   }

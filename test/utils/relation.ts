@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parseRelationString, relationConfig } from "../../src/Utils"
+import { parseRelationString, relationConfig, whereRelation } from "../../src/Utils"
 
 test( 'a->b.c',
   () => {
@@ -160,3 +160,15 @@ test( 'relation with missing "from"',
   }
 );
 
+
+test( 'whereRelation() does not change the relation where clause',
+  () => {
+    const spec = relationConfig('foo', 'bar', {
+      relation: 'id => albums.artist_id',
+      where:    { active: 1 }
+    });
+    const where = whereRelation({ row: { id: 10 } } as any, spec);
+    expect(where).toStrictEqual({ active: 1, artist_id: 10 });
+    expect(spec.where).toStrictEqual({ active: 1 });
+  }
+);
