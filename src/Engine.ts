@@ -327,6 +327,11 @@ export abstract class Engine<Client=AnyClient> {
     return `${this.quote(column)} ${operator} (${placeholders})`;
   }
 
+  // a case-insensitive match against a pattern with "!" as the escape character
+  formatLike(column: string, placeholder: string) {
+    return `${column} LIKE ${placeholder} ESCAPE '!'`;
+  }
+
   formatWhereNull(column: string) {
     return `${this.quote(column)} is NULL`;
   }

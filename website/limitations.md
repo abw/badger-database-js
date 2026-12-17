@@ -6,7 +6,8 @@ The [query builder](query-builder) allows you to
 construct *many* of the simpler select queries that you might need,
 but certainly not *every* SQL query that you could imagine.
 
-There's no built-in support for subqueries, for example, but you
+There's no built-in support for subqueries in the query builder, for example
+(although [table searches](search) use `EXISTS` subqueries), but you
 can still define them using raw SQL fragments if you want to.
 That said, for more complex queries you might be better off writing
 them entirely in SQL and saving them as

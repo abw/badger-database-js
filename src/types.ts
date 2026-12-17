@@ -7,6 +7,7 @@ import { BuilderProxy } from './Proxy'
 import Query from './Query'
 import Queryable from './Queryable'
 import RecordClass from './Record'
+import type { SearchSpec, SearchTypes } from './Search/types'
 import Table from './Table/Table'
 import Tables from './Tables'
 import Transaction from './Transaction'
@@ -119,6 +120,10 @@ export type TableConfig = DebugConfig & {
   transact?: TransactionInstance
   tableClass?: TableConstructor
   tableOptions?: Partial<TableConfig>
+  /** The definition used by the table search() method */
+  search?: SearchSpec
+  /** Custom parameter types for the search() method */
+  searchTypes?: SearchTypes
   columns: TableColumnsConfig
   queries?: NamedQueries<TableInstance>
   fragments?: QueryFragments
@@ -144,6 +149,10 @@ export type TableSpec = DebugConfig & {
   recordConfig?: RecordConfig
   tableClass?: TableConstructor
   tableOptions?: Partial<TableConfig>
+  /** The definition used by the table search() method */
+  search?: SearchSpec
+  /** Custom parameter types for the search() method */
+  searchTypes?: SearchTypes
 }
 
 // Custom table and record classes are typed for a particular table, e.g.

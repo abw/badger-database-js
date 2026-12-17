@@ -78,6 +78,24 @@ export class CustomError extends Error {
   }
 }
 
+/**
+ * Error thrown when a search parameter has an invalid value.
+ */
+export class SearchParamError extends CustomError {
+  param: string
+  value: unknown
+  constructor(param: string, value: unknown) {
+    super(`Invalid value for the "${param}" search parameter: ${String(value)}`)
+    this.param = param
+    this.value = value
+  }
+}
+
+/**
+ * Error thrown when there's a mistake in a search definition.
+ */
+export class SearchDefinitionError extends CustomError { }
+
 interface SQLParseErrorArgs  {
   message:   string,
   type?:     string | number

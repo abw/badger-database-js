@@ -112,6 +112,11 @@ export class PostgresEngine extends Engine<PostgresClient> {
   //-----------------------------------------------------------------------------
   // Query formatting
   //-----------------------------------------------------------------------------
+  // LIKE is case-sensitive in Postgres, and doesn't work on numbers
+  formatLike(column: string, placeholder: string) {
+    return `CAST(${column} AS TEXT) ILIKE ${placeholder} ESCAPE '!'`;
+  }
+
   formatPlaceholder(n: number) {
     return '$' + n;
   }

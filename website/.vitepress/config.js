@@ -65,6 +65,7 @@ export default defineConfig({
           { text: 'Table Columns', link: '/table-columns' },
           { text: 'Table Methods', link: '/table-methods' },
           { text: 'Table Queries', link: '/table-queries' },
+          { text: 'Searching', link: '/search' },
           { text: 'Table Class', link: '/table-class' },
         ]
       },

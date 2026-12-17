@@ -8,6 +8,7 @@ export * from './Engine/index'
 export * from './Engines'
 export * from './Proxy'
 export * from './Record.js'
+export * from './Search'
 export * from './Table/index'
 export * from './Tables.js';
 export * from './TypeGen';

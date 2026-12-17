@@ -4,6 +4,8 @@ import recordProxy from '../Proxy/Record'
 import { databaseBuilder } from '../Builders.js'
 import { fail, firstValue, isArray, noValue, splitList } from '@abw/badger-utils'
 import { SelectColumn } from '../Builder/Select.js'
+import Search from '../Search/Search.js'
+import type { SearchOptions, SearchParams, SearchResults, SearchSpec, SearchTypes } from '../Search/types.js'
 import {
   isQuery, addDebugMethod, aliasMethods, prepareColumns, prepareKeys,
   throwColumnValidationError, unexpectedRowCount
@@ -67,6 +69,9 @@ export class Table<
   recordClass: RecordConstructor
   recordConfig?: RecordConfig
   relations: RelationsConfig
+  // custom parameter types for search(), which a subclass can define
+  declare searchTypes?: SearchTypes
+  private searcher?: Search
   // aliased methods, see methodAliases above
   declare insertRow:     this['insertOneRow']
   declare insertRows:    this['insertAllRows']
@@ -99,6 +104,7 @@ export class Table<
     this.fragments     = this.prepareFragments(config);
     this.relations     = config.relations || { };
     this.build         = databaseBuilder(this.database);
+    this.searchTypes   = config.searchTypes;
     aliasMethods(this, methodAliases);
     addDebugMethod(this, 'table', { debugPrefix: `Table:${this.table}` }, config);
   }
@@ -115,6 +121,35 @@ export class Table<
       spec => quote(spec.tableColumn)
     ).join(', ');
     return fragments;
+  }
+
+  //-----------------------------------------------------------------------------
+  // Search
+  //-----------------------------------------------------------------------------
+  /**
+   * Search the table using the `search` definition in its configuration.
+   */
+  async search<Row = QueryRow>(
+    params?: SearchParams,
+    options?: SearchOptions
+  ) {
+    return await this.searchDefinition().search(params, options) as SearchResults<Row>
+  }
+
+  /**
+   * Returns the SQL and values that search() would run.
+   */
+  async searchQuery(
+    params?: SearchParams,
+    options?: SearchOptions
+  ) {
+    return this.searchDefinition().query(params, options)
+  }
+
+  private searchDefinition() {
+    const spec: SearchSpec = this.config.search
+      || fail(`No search definition for the ${this.table} table`)
+    return this.searcher ||= new Search(this, spec, this.searchTypes)
   }
 
   //-----------------------------------------------------------------------------
