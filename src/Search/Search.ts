@@ -34,16 +34,19 @@ type Join = {
 // Values are bound while the SQL fragments are generated, which isn't the
 // order that they appear in the query, so fragments contain markers which
 // are replaced with placeholders when the query is complete
+const MARKER       = '\u0000'
+const MATCH_MARKER = new RegExp(`${MARKER}(\\d+)${MARKER}`, 'g')
+
 class Values {
   values: unknown[] = [ ]
 
   bind = (value: unknown) =>
-    `\u0000${this.values.push(value) - 1}\u0000`
+    `${MARKER}${this.values.push(value) - 1}${MARKER}`
 
   resolve(sql: string, placeholder: (n: number) => string) {
     const values: any[] = [ ]
     const resolved = sql.replace(
-      /\u0000(\d+)\u0000/g,
+      MATCH_MARKER,
       (_match, n) => {
         values.push(this.values[Number(n)])
         return placeholder(values.length)
