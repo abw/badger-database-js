@@ -54,13 +54,14 @@ It aims to be pragmatic, not dogmatic.  It implements some of the most
 useful features of SQL query builders and ORMs, but doesn't stop you from
 working with SQL queries when you need to.
 
-It has support for Postgres, MySQL, MariaDB and SQLite.  It is around 4k
-lines of code, with a bundle size of around 17kB, minified and compressed.
+It has support for Postgres, MySQL, MariaDB and SQLite.  It is around 6k
+lines of code, with a bundle size of around 22kB, minified and compressed.
 
 ## Version 2 - With Added Typescript Goodliness
 
-For version 2 the code has been ported from Javascript to Typescript.  At the
-time of writing, this is still a work in progress.
+For version 2 the code has been ported from Javascript to Typescript.  You can
+generate types for your database schema, and continue to use it from Javascript
+if you prefer.
 
 To facilitate more robust type checking of configuration options, method
 parameters, and so on, there have been a few minor [breaking changes](v2-changes).

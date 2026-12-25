@@ -21,6 +21,28 @@ available as an ES module.  Use `import` to load it.
 import { connect } from '@abw/badger-database'
 ```
 
+## Node.js Version
+
+Version 2 requires Node.js version 22 or later.
+
+## Renamed and Removed Exports
+
+Some of the lower level constants have been renamed.  You're only likely to
+be affected by this if you were importing them into your own code.
+
+| Version 1                | Version 2                     |
+|--------------------------|-------------------------------|
+| `databaseAliases`        | `DATABASE_CONNECTION_ALIASES` |
+| `databaseStringElements` | `MATCH_DATABASE_ELEMENTS`     |
+| `databaseStringRegex`    | `MATCH_DATABASE_URL`          |
+
+The `format()` function is no longer exported.  Import it from
+[@abw/badger-utils](https://www.npmjs.com/package/@abw/badger-utils) instead.
+
+```js
+import { format } from '@abw/badger-utils'
+```
+
 ## connect()
 
 Any engine-specific configuration options can be specified as the

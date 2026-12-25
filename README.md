@@ -69,10 +69,10 @@ taken from the manual that demonstrate the functionality.
 
 ## Stability
 
-Version 1.x.x should be considered an alpha release which is subject
-to change.
-
-Version 2.0.0 will be the first stable release.
+Version 2.0.0 is the first stable release.  It has been ported from Javascript
+to TypeScript, with a few minor breaking changes.  If you're upgrading from
+version 1 then see the list of
+[version 2 changes](https://badgerpower.com/badger-database-js/v2-changes.html).
 
 ## Caveat
 
@@ -91,12 +91,12 @@ time promoting it, supporting it, updating it, or adding features
 that aren't immediately useful to me.  Pull requests for bug fixes
 are always welcome.  Bug reports are also welcome, but if it doesn't
 come with a pull request that fixes the bug then it's less likely to
-make it to the top of my TODO list.  Iif you're looking to add a new
+make it to the top of my TODO list.  If you're looking to add a new
 feature then please [discuss it with me](mailto:abw@wardley.org) first.
 
 All that said, it's a relatively simple project totalling less
-than 3,000 lines of code.  It's got an extensive test suite of over
-1,300 tests (adding another 10,000 lines of code) and a comprehensive
+than 6,500 lines of code.  It's got an extensive test suite of over
+1,800 tests (adding another 16,000 lines of code) and a comprehensive
 user manual.  An experienced Javascript programmer with knowledge of SQL
 should be able to grok the code in a few hours.  If you're happy to use
 the source, Luke, then it may be the droids you're looking for.  But

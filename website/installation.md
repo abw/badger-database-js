@@ -8,6 +8,8 @@ at least one of the database driver modules:
 * `mysql2` for Mysql or MariaDB
 * `better-sqlite3` for Sqlite.
 
+It requires Node.js version 22 or later.
+
 ::: code-group
 ```shell [npm]
 // postgres
@@ -31,7 +33,7 @@ pnpm add @abw/badger-database better-sqlite3
 // postgres
 yarn add @abw/badger-database pg
 // mysql
-yarn add @abw/badger-database mysql
+yarn add @abw/badger-database mysql2
 // sqlite
 yarn add @abw/badger-database better-sqlite3
 ```

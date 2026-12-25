@@ -15,11 +15,8 @@ You can also use named imports.
 import { connect } from '@abw/badger-database'
 ```
 
-Or you can use `require()` if you're still using Common JS format.
-
-```js
-const { connect } = require('@abw/badger-database')
-```
+The module is only available as an ES module.  Version 1 also included a
+CommonJS build, but that was removed in [version 2](v2-changes#esm-only).
 
 ## Connection String
 
