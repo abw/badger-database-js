@@ -1,8 +1,10 @@
 # Typescript Conversion
 
-August 2026
+December 2026
 
-Work is underway to convert some of this project to Typescript.
+This project was converted from Javascript to Typescript for version 2.  These
+are some notes on why and how it was done.  See
+[website/v2-changes.md](website/v2-changes.md) for the breaking changes.
 
 There's a lot to love about Typescript, and a few things to hate too.
 If you're starting a new project then it's definitely a good idea to start

@@ -67,15 +67,17 @@ create them).  Sqlite runs in memory.
   project would.  Run it after changing types.
 - `pnpm docs:dev` / `pnpm docs:build`: VitePress dev server / build into `docs/`
 
-## Branches and the TypeScript conversion
+## Version 2 and the TypeScript conversion
 
-- `master` is the released Javascript version (1.x).
-- `ts` is a work-in-progress conversion to TypeScript, heading towards
-  version 2.  Read `README-typescript.md` on that branch for the approach
-  (pragmatic type safety, particularly for table methods, with types
-  generated from the table/column definitions).  Breaking changes are
-  documented in `website/v2-changes.md` on that branch.  The build there
-  uses `tsc` and `vite` instead of rollup.
+`master` is the released TypeScript version (2.x).  Version 1 was written in
+Javascript, and the last release was 1.3.2 (tagged `v1.3.2`).  The conversion
+was done on the `ts` branch, which has been merged into `master`.
+
+Read [README-typescript.md](README-typescript.md) for the approach (pragmatic
+type safety, particularly for table methods, with types generated from the
+table/column definitions).  Breaking changes since version 1 are documented in
+[website/v2-changes.md](website/v2-changes.md).  Version 2.0.0 is the first
+stable release, so avoid making any more breaking changes in 2.x.
 
 The other badger modules (badger-utils, badger-timestamp,
 badger-filesystem-js, badger-codecs-js and badger-js) have already been
